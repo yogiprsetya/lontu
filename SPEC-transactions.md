@@ -294,6 +294,7 @@ Rekomendasi: **(a)**. Ia memenuhi keempat batasan dan target ≤ 2 nama, serta m
 
 - **`app/(app)/add/[type]/page.tsx`** menggantikan placeholder. `income/expense` merender `components/forms/transaction-form.tsx`, `transfer` merender `components/forms/transfer-form.tsx`. `/add/saving` → 404. Saat tujuan transfer adalah akun aset dan sumbernya akun transaksi, field "Ke akun" menampilkan petunjuk bahwa transfer ini dihitung sebagai saving.
   - Field: nominal (`MoneyInput` yang sudah ada, tanpa tombol ±), tanggal (native, default hari ini Jakarta, `max` hari ini), akun, kategori, deskripsi (opsional). Select kategori hanya memuat `kind` yang cocok; untuk expense dikelompokkan Needs / Wants.
+  - Halaman tambah memfokuskan kursor ke nominal saat dibuka (`autoFocus` pada `MoneyInput`), karena itu satu-satunya field yang dicari user. Form edit dan Catat kejadian berulang tidak memakainya: keduanya terbuka di dalam drawer.
   - Transfer: akun sumber, akun tujuan (tanpa akun sumber), checkbox "Biaya admin" yang membuka nominal + kategori spending (wajib saat dicentang).
   - Satu akun aktif → terpilih otomatis. Tanpa akun atau kategori yang cocok → empty state di picker dengan tombol "Tambah akun" / "Tambah kategori" (`useUIStore().open("manageAccounts")` / `open("manageCategories", { kind })`), tanpa meninggalkan halaman.
   - Peringatan saldo (non-blokir) di bawah field akun: "Saldo {akun} Rp… tidak cukup, akan menjadi −Rp…" memakai `balanceAfter` (termasuk biaya admin). Tombol Simpan tetap aktif.

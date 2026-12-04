@@ -149,7 +149,7 @@ function CategoryList({ kind, onEdit }: CategoryListProps) {
 
   if (kind !== "spending") {
     return (
-      <ScrollArea className="w-full lg:h-60">
+      <ScrollArea className="w-full lg:h-60 h-96">
         <CategoryItems categories={data} onEdit={onEdit} />
       </ScrollArea>
     );

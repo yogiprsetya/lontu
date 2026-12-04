@@ -13,6 +13,7 @@ type MoneyInputProps = {
   allowNegative?: boolean;
   invalid?: boolean;
   describedBy?: string;
+  autoFocus?: boolean;
 };
 
 /** Integer rupiah input with thousand separators. iOS's numeric keypad has no minus key, hence the ± toggle. */
@@ -24,6 +25,7 @@ export function MoneyInput({
   allowNegative = false,
   invalid,
   describedBy,
+  autoFocus = false,
 }: MoneyInputProps) {
   // Remembers a sign chosen while the field is still empty.
   const [negativeWhenZero, setNegativeWhenZero] = useState(false);
@@ -70,6 +72,7 @@ export function MoneyInput({
           value={moneyToInput(value)}
           onChange={(e) => onChange(moneyFromInput(e.target.value, negative))}
           onBlur={onBlur}
+          autoFocus={autoFocus}
           aria-invalid={invalid}
           aria-describedby={describedBy}
         />

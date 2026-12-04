@@ -115,7 +115,12 @@ function CreateTransferFields() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="surface flex flex-col gap-4 px-5 py-5">
-      <TransferFields form={form} today={today} extraOutflow={hasFee ? (feeAmount ?? 0) : 0} />
+      <TransferFields
+        form={form}
+        today={today}
+        extraOutflow={hasFee ? (feeAmount ?? 0) : 0}
+        autoFocusAmount
+      />
       <fieldset className="flex flex-col gap-4 rounded-2xl bg-muted px-4 py-3">
         <label className="flex min-h-11 items-center gap-3 text-base font-medium">
           <Checkbox
@@ -285,12 +290,14 @@ function TransferFields({
   stored,
   extraOutflow = 0,
   depositOnly = false,
+  autoFocusAmount = false,
 }: {
   form: Form;
   today: string;
   stored?: Transaction;
   extraOutflow?: number;
   depositOnly?: boolean;
+  autoFocusAmount?: boolean;
 }) {
   const { errors } = useFormState({ control });
   const [accountId, toAccountId, amount] = useWatch({
@@ -319,6 +326,7 @@ function TransferFields({
               onBlur={field.onBlur}
               invalid={!!errors.amount}
               describedBy="transfer-amount-message"
+              autoFocus={autoFocusAmount}
             />
           </FormField>
         )}

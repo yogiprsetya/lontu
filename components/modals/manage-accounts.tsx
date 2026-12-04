@@ -96,7 +96,7 @@ export function ManageAccounts({ open, onClose }: { open: boolean; onClose: () =
       }
     >
       {view.kind === "list" && (
-        <ScrollArea className="w-full lg:h-80 pr-1">
+        <ScrollArea className="w-full lg:h-80 h-96 pr-1">
           <div className="pb-2">
             <AccountList
               onEdit={(account) => setView({ kind: "edit", account })}

@@ -88,7 +88,7 @@ export function CreateTransactionForm({ type }: { type: SimpleTransactionType })
 
   return (
     <form onSubmit={onSubmit} noValidate className={pageFormClass}>
-      <TransactionFields form={form} type={type} today={today} />
+      <TransactionFields form={form} type={type} today={today} autoFocusAmount />
       <StickySubmit isSubmitting={form.formState.isSubmitting} />
     </form>
   );
@@ -194,12 +194,14 @@ function TransactionFields({
   today,
   stored,
   accountType,
+  autoFocusAmount = false,
 }: {
   form: Form;
   type: SimpleTransactionType;
   today: string;
   stored?: Transaction;
   accountType?: "transaction";
+  autoFocusAmount?: boolean;
 }) {
   const { errors } = useFormState({ control });
   const [accountId, amount] = useWatch({ control, name: ["accountId", "amount"] });
@@ -223,6 +225,7 @@ function TransactionFields({
               onBlur={field.onBlur}
               invalid={!!errors.amount}
               describedBy="transaction-amount-message"
+              autoFocus={autoFocusAmount}
             />
           </FormField>
         )}

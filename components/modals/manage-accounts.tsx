@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronRightIcon, PlusIcon, CloudSyncIcon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -18,6 +18,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { archiveAccount, reconcileAccount, useAccounts } from "@/hooks/use-accounts";
 import { useAmountFormat } from "@/hooks/use-amount-format";
+import { useReportSubmitting } from "@/hooks/use-report-submitting";
 import { formatIDR } from "@/lib/money";
 import {
   ACCOUNT_SUBTYPE_LABELS,
@@ -47,7 +48,12 @@ const titles = {
 export function ManageAccounts({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [view, setView] = useState<View>({ kind: "list" });
   const [saving, setSaving] = useState(false);
-  const toList = () => setView({ kind: "list" });
+  // No request is in flight once we are back on the list, so clearing the flag here keeps
+  // `dismissible` true even if a form fails to report its own reset.
+  const toList = () => {
+    setSaving(false);
+    setView({ kind: "list" });
+  };
 
   function handleOpenChange(next: boolean) {
     if (next) return;
@@ -241,9 +247,7 @@ function ReconcileForm({
     defaultValues: { balance: account.balance },
   });
 
-  useEffect(() => {
-    onSubmitting(isSubmitting);
-  }, [isSubmitting, onSubmitting]);
+  useReportSubmitting(isSubmitting, onSubmitting);
 
   const submit = handleSubmit(async ({ balance, description }) => {
     try {

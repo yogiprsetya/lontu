@@ -11,12 +11,18 @@ import type {
   AccountUpdateInput,
 } from "@/lib/schemas/account";
 
+// Only initial-balance adjustments count toward the effective initial balance
+// (SPEC-accounts-categories #43). Reconcile adjustments change the current balance only, and
+// their description is user-supplied, so they cannot be excluded by matching the default
+// "Koreksi saldo" alone. Reconcile always writes a description, while legacy/raw initial-balance
+// adjustments may have none, so accept a null description or the known initial-balance one.
 // The outer reference is spelled out: in a single-table select Drizzle renders
 // ${accounts.id} as a bare "id", which inside the subquery would bind to t.id.
 const effectiveInitialBalance = sql<number>`(${accounts.initialBalance} + coalesce((
   select sum(t.amount) from ${transactions} t
   where t.account_id = "accounts"."id" and t.type = 'adjustment'
-    and t.description is distinct from 'Koreksi saldo' and t.deleted_at is null
+    and (t.description is null or t.description = 'Penyesuaian saldo awal')
+    and t.deleted_at is null
 ), 0))::bigint`.mapWith(Number);
 
 async function selectAccounts(where: SQL | undefined): Promise<Account[]> {

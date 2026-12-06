@@ -38,7 +38,6 @@ export type RecurringRule = SimpleRule | TransferRule;
 export type ForecastItem = { ruleId: string; dueDate: string; amount: number };
 
 export type PaydayForecast =
-  | { status: "no_payday" }
   | { status: "payday_due"; ruleId: string; dueDate: string }
   | {
       status: "ok";

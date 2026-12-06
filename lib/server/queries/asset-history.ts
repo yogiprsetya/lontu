@@ -3,13 +3,19 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accounts, transactions } from "@/db/schema";
 import { withChanges } from "@/lib/asset-history";
+import { DEFAULT_CYCLE_START_DAY, periodOfDate } from "@/lib/period";
 import type {
   AssetHistory,
   AssetHistoryPoint,
   AssetHistoryRange,
 } from "@/lib/schemas/asset-history";
 
-type Options = { range: AssetHistoryRange; accountId: string | null; today: string };
+type Options = {
+  range: AssetHistoryRange;
+  accountId: string | null;
+  today: string;
+  cycleStartDay?: number;
+};
 
 type Row = { month: string; contributed: string; market_gain: string };
 
@@ -18,12 +24,20 @@ type Row = { month: string; contributed: string; market_gain: string };
  * `today`'s, with the `account_balances` formula. A transaction joins once per asset account it
  * touches, so a transfer between two assets nets to 0 combined (SPEC-asset-history #9).
  */
-function series(userId: string, accountId: string | null, today: string) {
+function series(
+  userId: string,
+  accountId: string | null,
+  todayCycle: string,
+  cycleStartDay: number,
+) {
+  // Shifting a date back by day-1 turns its cycle's start into the 1st, so YYYY-MM is the cycle label.
+  const shift = `- ${cycleStartDay - 1} * interval '1 day'`;
+  const shifted = (expr: string) => sql.raw(`(${expr} ${shift})`);
   return db.execute<Row>(sql`
     with assets as (
       select a.id, a.initial_balance, least(
-        to_char(a.created_at at time zone 'Asia/Jakarta', 'YYYY-MM'),
-        (select to_char(min(t.date), 'YYYY-MM') from ${transactions} t
+        to_char(${shifted("a.created_at at time zone 'Asia/Jakarta'")}, 'YYYY-MM'),
+        (select to_char(${shifted("min(t.date)")}, 'YYYY-MM') from ${transactions} t
           where t.user_id = ${userId} and t.deleted_at is null
           and (t.account_id = a.id or t.to_account_id = a.id))
       ) as first_month
@@ -32,7 +46,7 @@ function series(userId: string, accountId: string | null, today: string) {
       ${accountId === null ? sql`` : sql`and a.id = ${accountId}`}
     ),
     deltas as (
-      select to_char(t.date, 'YYYY-MM') as month,
+      select to_char(${shifted("t.date")}, 'YYYY-MM') as month,
         case
           when t.type in ('income', 'adjustment')                then t.amount
           when t.type in ('expense', 'saving')                   then -t.amount
@@ -54,7 +68,7 @@ function series(userId: string, accountId: string | null, today: string) {
       sum(coalesce(sum(d.market_gain), 0)) over (order by m.start)::bigint as market_gain
     from generate_series(
       ((select min(first_month) from assets) || '-01')::timestamp,
-      ${`${today.slice(0, 7)}-01`}::timestamp,
+      ${`${todayCycle}-01`}::timestamp,
       interval '1 month'
     ) as m(start)
     left join deltas d on d.month = to_char(m.start, 'YYYY-MM')
@@ -69,9 +83,9 @@ function series(userId: string, accountId: string | null, today: string) {
  */
 export async function assetHistory(
   userId: string,
-  { range, accountId, today }: Options,
+  { range, accountId, today, cycleStartDay = DEFAULT_CYCLE_START_DAY }: Options,
 ): Promise<AssetHistory | null> {
-  const rows = await series(userId, accountId, today);
+  const rows = await series(userId, accountId, periodOfDate(today, cycleStartDay), cycleStartDay);
   // An active asset account always has a first month, so an empty series means none matched.
   if (accountId !== null && rows.length === 0) return null;
 

@@ -3,11 +3,18 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accountBalances, accounts, netWorths, transactions } from "@/db/schema";
 import { netWorthProjection } from "@/lib/net-worth-projection";
-import { addDays, addMonths, monthRange, yearMonthToPeriod } from "@/lib/period";
+import {
+  addDays,
+  addMonths,
+  cycleMonthRange,
+  DEFAULT_CYCLE_START_DAY,
+  periodOfDate,
+  yearMonthToPeriod,
+} from "@/lib/period";
 import type { NetWorth, NetWorthProgress } from "@/lib/schemas/net-worth";
 import { STALE_AFTER_DAYS } from "@/lib/valuation-format";
 
-type Options = { today: string; includeArchived?: boolean };
+type Options = { today: string; includeArchived?: boolean; cycleStartDay?: number };
 
 function toNetWorth(row: typeof netWorths.$inferSelect): NetWorth {
   return {
@@ -44,8 +51,13 @@ type Totals = {
   stale_ids: string[];
 };
 
-/** Per net worth: balances and revaluations of its accounts, the oldest one's month, stale asset accounts. */
-function totals(userId: string, includeArchived: boolean, staleBefore: string) {
+/** Per net worth: balances and revaluations of its accounts, the oldest one's cycle, stale asset accounts. */
+function totals(
+  userId: string,
+  includeArchived: boolean,
+  staleBefore: string,
+  cycleStartDay: number,
+) {
   return db.execute<Totals>(sql`
     with ${netWorthAccounts(userId, includeArchived)},
     revaluations as (
@@ -57,7 +69,10 @@ function totals(userId: string, includeArchived: boolean, staleBefore: string) {
     select ga.net_worth_id,
       sum(b.balance)::bigint as current,
       coalesce(sum(r.gain), 0)::bigint as market_gain,
-      to_char(min(ga.created_at) at time zone 'Asia/Jakarta', 'YYYY-MM') as first_month,
+      to_char(
+        (min(ga.created_at) at time zone 'Asia/Jakarta') - (${cycleStartDay} - 1) * interval '1 day',
+        'YYYY-MM'
+      ) as first_month,
       coalesce(
         array_agg(ga.account_id) filter (where ga.type = 'asset' and (r.last is null or r.last < ${staleBefore})),
         '{}'
@@ -72,13 +87,21 @@ function totals(userId: string, includeArchived: boolean, staleBefore: string) {
 type Flow = { net_worth_id: string; month: string; flow: string };
 
 /**
- * Net flow per net worth per month (SPEC-net-worth #11). A transaction joins once per net worth account it
+ * Net flow per net worth per cycle (SPEC-net-worth #11). A transaction joins once per net worth account it
  * touches, so a transfer between two accounts of one net worth nets to 0 and one between net worths moves.
  */
-function flows(userId: string, includeArchived: boolean, from: string, to: string) {
+function flows(
+  userId: string,
+  includeArchived: boolean,
+  from: string,
+  to: string,
+  cycleStartDay: number,
+) {
+  // Shifting a date back by day-1 puts its cycle's start on the 1st, so the month label is the cycle.
+  const bucket = sql`to_char(t.date - (${cycleStartDay} - 1) * interval '1 day', 'YYYY-MM')`;
   return db.execute<Flow>(sql`
     with ${netWorthAccounts(userId, includeArchived)}
-    select ga.net_worth_id, to_char(t.date, 'YYYY-MM') as month, sum(case
+    select ga.net_worth_id, ${bucket} as month, sum(case
         when t.type = 'income'                                     then t.amount
         when t.type in ('expense', 'saving')                       then -t.amount
         when t.type = 'transfer' and t.account_id = ga.account_id  then -t.amount
@@ -97,10 +120,11 @@ function flows(userId: string, includeArchived: boolean, from: string, to: strin
 /** `today` is a parameter so tests can pin it; the route passes `todayInJakarta()`. */
 export async function netWorthProgress(
   userId: string,
-  { today, includeArchived = false }: Options,
+  { today, includeArchived = false, cycleStartDay = DEFAULT_CYCLE_START_DAY }: Options,
 ): Promise<NetWorthProgress[]> {
-  // SPEC-net-worth #12: the three full calendar months before the current one, oldest first.
-  const window = [3, 2, 1].map((back) => addMonths(today.slice(0, 7), -back));
+  // SPEC-net-worth #12: the three full cycles before the current one, oldest first.
+  const cycle = periodOfDate(today, cycleStartDay);
+  const window = [3, 2, 1].map((back) => addMonths(cycle, -back));
   const [rows, totalRows, flowRows] = await Promise.all([
     db
       .select()
@@ -112,8 +136,14 @@ export async function netWorthProgress(
         ),
       )
       .orderBy(asc(netWorths.createdAt), asc(netWorths.id)),
-    totals(userId, includeArchived, addDays(today, -STALE_AFTER_DAYS)),
-    flows(userId, includeArchived, monthRange(window[0]).from, monthRange(window[2]).to),
+    totals(userId, includeArchived, addDays(today, -STALE_AFTER_DAYS), cycleStartDay),
+    flows(
+      userId,
+      includeArchived,
+      cycleMonthRange(window[0], cycleStartDay).from,
+      cycleMonthRange(window[2], cycleStartDay).to,
+      cycleStartDay,
+    ),
   ]);
   const totalsById = new Map(totalRows.map((r) => [r.net_worth_id, r]));
 

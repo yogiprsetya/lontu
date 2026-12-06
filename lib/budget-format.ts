@@ -1,14 +1,24 @@
 import { budgetStatus } from "@/lib/budget-status";
-import { formatPeriodLabel, parsePeriod } from "@/lib/period";
+import {
+  DEFAULT_CYCLE_START_DAY,
+  formatPeriodLabel,
+  parsePeriod,
+  periodOfDate,
+} from "@/lib/period";
 import { filtersToUrl } from "@/lib/transaction-filters";
 import { archiveLabel } from "@/lib/archived";
 import type { BudgetGroup, BudgetPeriod } from "@/lib/schemas/budget";
 import type { BudgetStatus, BudgetUsageItem } from "@/lib/schemas/budget-usage";
 import type { Category, SpendingType } from "@/lib/schemas/category";
 
-/** `?period=` from the page URL; anything the API would reject falls back to the current month. */
-export function budgetPeriodFromParam(value: string | null, today: string): BudgetPeriod {
-  return parsePeriod(value, { modes: ["month"], today, max: today });
+/** `?period=` from the page URL; anything the API would reject falls back to the current cycle. */
+export function budgetPeriodFromParam(
+  value: string | null,
+  today: string,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+): BudgetPeriod {
+  const current = periodOfDate(today, cycleStartDay);
+  return parsePeriod(value, { modes: ["month"], today, max: current, fallback: current });
 }
 
 const STATUS_LABEL: Record<BudgetStatus, string | null> = {
@@ -18,9 +28,13 @@ const STATUS_LABEL: Record<BudgetStatus, string | null> = {
   over: "Melebihi budget",
 };
 
-/** Budgets carry over until changed, so only a past month can be empty "for that month". */
-export function emptyBudgetMessage(period: BudgetPeriod, today: string) {
-  return period === today.slice(0, 7)
+/** Budgets carry over until changed, so only a past cycle can be empty "for that month". */
+export function emptyBudgetMessage(
+  period: BudgetPeriod,
+  today: string,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
+  return period === periodOfDate(today, cycleStartDay)
     ? "Belum ada budget. Budget yang kamu buat berlaku tiap bulan sampai diubah."
     : `Tidak ada budget yang berlaku di ${formatPeriodLabel(period)}.`;
 }

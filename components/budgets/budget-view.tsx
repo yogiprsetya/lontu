@@ -14,10 +14,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { useBudgetUsage } from "@/hooks/use-budgets";
 import { useCategories } from "@/hooks/use-categories";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import { archiveLabel } from "@/lib/archived";
 import { budgetPeriodFromParam, emptyBudgetMessage } from "@/lib/budget-format";
 import { compareByAttention } from "@/lib/budget-status";
 import { todayInJakarta } from "@/lib/date";
+import { periodOfDate } from "@/lib/period";
 import { formatPeriodLabel } from "@/lib/period";
 import type { BudgetPeriod } from "@/lib/schemas/budget";
 import type { BudgetUsage } from "@/lib/schemas/budget-usage";
@@ -81,9 +83,10 @@ export function BudgetView() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const today = todayInJakarta();
-  const period = budgetPeriodFromParam(searchParams.get("period"), today);
-  // Budgets change only in the current month; earlier months are read-only.
-  const isCurrent = period === today.slice(0, 7);
+  const cycleStartDay = useCycleStartDay();
+  const period = budgetPeriodFromParam(searchParams.get("period"), today, cycleStartDay);
+  // Budgets change only in the current cycle; earlier ones are read-only.
+  const isCurrent = period === periodOfDate(today, cycleStartDay);
   const [adding, setAdding] = useState(false);
   // Only the id: the budget itself always comes from the SWR cache.
   const [openId, setOpenId] = useState<string | null>(null);

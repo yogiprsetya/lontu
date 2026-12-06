@@ -8,6 +8,7 @@ import { PeriodStepper } from "@/components/transactions/period-stepper";
 import { TotalsStrip } from "@/components/transactions/totals-strip";
 import { TransactionList } from "@/components/transactions/transaction-list";
 import { todayInJakarta } from "@/lib/date";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import type { ListTransactionType } from "@/lib/schemas/transaction";
 import { filtersToUrl, parseFilters, type ListFilters } from "@/lib/transaction-filters";
 
@@ -17,11 +18,12 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.toString();
+  const cycleStartDay = useCycleStartDay();
   const filters = useMemo(() => {
-    const parsed = parseFilters(new URLSearchParams(query), todayInJakarta());
+    const parsed = parseFilters(new URLSearchParams(query), todayInJakarta(), cycleStartDay);
     // A locked page ignores any `type` in the URL.
     return lockedType ? { ...parsed, type: lockedType } : parsed;
-  }, [query, lockedType]);
+  }, [query, lockedType, cycleStartDay]);
 
   // replace, not push: stepping through months must not fill the back stack.
   function setFilters(next: ListFilters) {
@@ -33,6 +35,7 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
     <>
       <PeriodStepper
         period={filters.period}
+        cycleStartDay={cycleStartDay}
         onChange={(period) => setFilters({ ...filters, period })}
       />
 

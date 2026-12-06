@@ -15,7 +15,9 @@ import { useAccounts } from "@/hooks/use-accounts";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { createNetWorth, updateNetWorth, useNetWorths } from "@/hooks/use-net-worth";
 import { useReportSubmitting } from "@/hooks/use-report-submitting";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import { todayInJakarta } from "@/lib/date";
+import { periodOfDate } from "@/lib/period";
 import { applyServerErrors } from "@/lib/form-errors";
 import {
   netWorthAccountOptions,
@@ -97,7 +99,8 @@ export function NetWorthForm({ netWorth, onDone, onSubmitting }: NetWorthFormPro
   // Archived accounts the net worth already counts stay listed (SPEC-net-worth #15).
   const accounts = useAccounts({ includeArchived: true });
   const netWorths = useNetWorths();
-  const thisMonth = todayInJakarta().slice(0, 7);
+  const cycleStartDay = useCycleStartDay();
+  const thisMonth = periodOfDate(todayInJakarta(), cycleStartDay);
   const {
     register,
     control,

@@ -1,0 +1,2 @@
+ALTER TABLE "lontu"."users" ADD COLUMN "cycle_start_day" smallint DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "lontu"."users" ADD CONSTRAINT "users_cycle_start_day_check" CHECK ("cycle_start_day" between 1 and 31);

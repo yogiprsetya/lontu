@@ -6,8 +6,10 @@ import { SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ResponsiveSelect } from "@/components/layout/responsive-select";
 import { todayInJakarta } from "@/lib/date";
 import {
+  DEFAULT_CYCLE_START_DAY,
+  formatCycleRange,
   formatPeriodLabel,
-  isPastOrCurrentPeriod,
+  isPastOrCurrentCycle,
   periodMode,
   shiftPeriod,
   switchPeriodMode,
@@ -23,17 +25,25 @@ const MODES: { value: PeriodMode; label: string }[] = [
 type Props = {
   period: Period;
   onChange: (period: Period) => void;
+  /** Days in the label; the range is spelled out when the cycle is not the calendar month. */
+  cycleStartDay?: number;
   /** Which ranges the select offers; month and year by default. */
   modes?: readonly PeriodMode[];
 };
 
-export function PeriodStepper({ period, onChange, modes = ["month", "year"] }: Props) {
+export function PeriodStepper({
+  period,
+  onChange,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+  modes = ["month", "year"],
+}: Props) {
   const today = todayInJakarta();
   const items = MODES.filter((m) => modes.includes(m.value));
   const mode = periodMode(period);
-  // Nothing can be recorded after today, so stepping past the current period only shows an empty list.
+  // Nothing can be recorded after today, so stepping past the current cycle only shows an empty list.
   const next = shiftPeriod(period, 1);
-  const canGoNext = isPastOrCurrentPeriod(next, today);
+  const canGoNext = isPastOrCurrentCycle(next, today, cycleStartDay);
+  const range = formatCycleRange(period, cycleStartDay);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -49,10 +59,15 @@ export function PeriodStepper({ period, onChange, modes = ["month", "year"] }: P
           <ChevronLeftIcon aria-hidden />
         </Button>
         <p
-          className="min-w-0 flex-1 truncate text-center font-heading text-base font-bold sm:text-lg"
+          className="min-w-0 flex-1 text-center font-heading text-base font-bold sm:text-lg"
           aria-live="polite"
         >
-          {formatPeriodLabel(period)}
+          <span className="block truncate">{formatPeriodLabel(period)}</span>
+          {range && (
+            <span className="block truncate text-xs font-normal text-muted-foreground">
+              {range}
+            </span>
+          )}
         </p>
         <Button
           variant="secondary"

@@ -17,6 +17,7 @@ Indeks plan per modul, mengikuti urutan build di capability map. `pwa-offline` a
 | Budget bernama        | [SPEC-budgets.md](../SPEC-budgets.md) (direvisi di T107)      | 30–34 | T107–T122 | T107–T120 selesai; T121–T122 (cutover) menunggu Yogi (migrasi `budget_versions` diterapkan 2026-10-31) |
 | `net-worth`               | [SPEC-net-worth.md](../SPEC-net-worth.md)                             | 35–39 | T123–T138 | T123–T138 selesai (cek UI manual dan produksi tertunda, lihat Temuan verifikasi T134 dan T138) |
 | `asset-history`       | [SPEC-asset-history.md](../SPEC-asset-history.md)             | 40    | T139–T144 | T139–T144 selesai (cek UI manual tertunda, lihat Temuan verifikasi T144). JS `/net-worth` +19,0 KB gzip |
+| `period`              | [SPEC-period.md](../SPEC-period.md)                            | 42    | T148–T152 | T148–T152 selesai (cek UI manual tertunda). Kolom `users.cycle_start_day` termigrasi |
 
 ---
 

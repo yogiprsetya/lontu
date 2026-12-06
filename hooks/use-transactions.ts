@@ -8,6 +8,7 @@ import { apiKey, invalidate, isResourceKey, removeOptimistically } from "@/lib/c
 import { sendJSON } from "@/lib/fetcher";
 import { submitTransaction } from "@/lib/offline/submission";
 import { removeFromPages } from "@/lib/transaction-cache";
+import { DEFAULT_CYCLE_START_DAY } from "@/lib/period";
 import { filtersToSearchParams, type ListFilters } from "@/lib/transaction-filters";
 import type {
   Transaction,
@@ -26,8 +27,9 @@ export function transactionsPageKey(
   pageIndex: number,
   previous: TransactionPage | null,
   filters?: ListFilters,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
 ) {
-  const params = filters ? filtersToSearchParams(filters) : new URLSearchParams();
+  const params = filters ? filtersToSearchParams(filters, cycleStartDay) : new URLSearchParams();
   if (pageIndex > 0 && previous) {
     if (!previous.nextCursor) return null;
     params.set("cursor", previous.nextCursor);
@@ -35,9 +37,9 @@ export function transactionsPageKey(
   return apiKey("transactions", { query: params });
 }
 
-export function useTransactions(filters: ListFilters) {
+export function useTransactions(filters: ListFilters, cycleStartDay = DEFAULT_CYCLE_START_DAY) {
   const swr = useSWRInfinite<TransactionPage>((index, previous) =>
-    transactionsPageKey(index, previous, filters),
+    transactionsPageKey(index, previous, filters, cycleStartDay),
   );
   const pages = swr.data;
   // Stable between renders so callers can memoize on it.
@@ -50,12 +52,21 @@ export function useTransactions(filters: ListFilters) {
   };
 }
 
-export function transactionsTotalsKey(filters: ListFilters) {
-  return apiKey("transactions", { path: "totals", query: filtersToSearchParams(filters) });
+export function transactionsTotalsKey(
+  filters: ListFilters,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
+  return apiKey("transactions", {
+    path: "totals",
+    query: filtersToSearchParams(filters, cycleStartDay),
+  });
 }
 
-export function useTransactionTotals(filters: ListFilters) {
-  return useSWR<TransactionTotals>(transactionsTotalsKey(filters));
+export function useTransactionTotals(
+  filters: ListFilters,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
+  return useSWR<TransactionTotals>(transactionsTotalsKey(filters, cycleStartDay));
 }
 
 export function transactionKey(id: string) {

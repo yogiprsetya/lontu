@@ -24,16 +24,21 @@ const userId = () =>
     .references(() => users.id, { onDelete: "cascade" });
 const money = (name: string) => bigint(name, { mode: "number" });
 
-export const users = lontu.table.withRLS("users", {
-  id: text("id").primaryKey(),
-  email: text("email").notNull().unique(),
-  displayName: text("display_name"),
-  image: text("image"),
-  phone: text("phone"),
-  location: text("location"),
-  currency: text("currency").notNull().default("IDR"),
-  createdAt: createdAt(),
-});
+export const users = lontu.table.withRLS(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull().unique(),
+    displayName: text("display_name"),
+    image: text("image"),
+    phone: text("phone"),
+    location: text("location"),
+    currency: text("currency").notNull().default("IDR"),
+    cycleStartDay: smallint("cycle_start_day").notNull().default(1),
+    createdAt: createdAt(),
+  },
+  (t) => [check("users_cycle_start_day_check", sql`${t.cycleStartDay} between 1 and 31`)],
+);
 
 export const accounts = lontu.table.withRLS(
   "accounts",

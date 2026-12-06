@@ -105,8 +105,7 @@ type RecurringRule = {
 type ForecastItem = { ruleId: string; dueDate: string; amount: number };
 
 type PaydayForecast =
-  | { status: "no_payday" } // belum ada aturan gajian aktif
-  | { status: "payday_due"; ruleId: string; dueDate: string } // keputusan #6
+  | { status: "payday_due"; ruleId: string; dueDate: string } // aturan gajian sudah jatuh tempo // keputusan #6
   | {
       status: "ok";
       payday: string; // YYYY-MM-DD
@@ -190,7 +189,7 @@ Urutan di server, dalam **satu transaksi DB**:
   - `firstDueOnOrAfter(dayOfMonth, today)` → anchor bulan ini jika ≥ `today`, selain itu bulan depan.
   - Semua aritmetika dari string `YYYY-MM-DD`, tanpa `Date` lokal.
 - `lib/payday-forecast.ts`: `paydayForecast({ rules, spendable, today })` → `PaydayForecast`.
-  - Tanpa aturan gajian aktif → `no_payday`. Gajian `nextDueDate ≤ today` → `payday_due`.
+  - Tanpa aturan gajian, batas proyeksi tetap ditentukan oleh siklus ([SPEC-period.md](SPEC-period.md) #12). Gajian `nextDueDate ≤ today` → `payday_due`.
   - Selain itu `payday = nextDueDate` gajian. Untuk setiap aturan aktif `expense | saving | transfer`, kejadian = `nextDueDate`, lalu `advanceDate` berulang, selama `< payday`. Setiap kejadian menjadi satu `ForecastItem`. Kejadian tertinggal ikut dihitung.
   - Aturan `income` selain gajian tidak dihitung (konservatif, Open question #2).
 
@@ -234,7 +233,7 @@ Urutan di server, dalam **satu transaksi DB**:
   - Arsipkan → toast "Aturan diarsipkan · Urungkan" (6 detik). `/recurring` hanya menampilkan aturan aktif; aturan terarsip dilihat dan dipulihkan dari Settings → Arsip (SPEC-accounts-categories § UI).
   - Empty state: penjelasan satu kalimat + "Tambah gaji" (form dengan income + gajian tercentang) dan "Tambah tagihan".
 - **`components/recurring/due-inbox.tsx`** (dashboard): judul "Jatuh tempo", baris per aturan di `due`: nama, nominal, "hari ini" / "terlambat 3 hari". Tombol **Catat** (≥ 44 px) membuka `TransactionForm` dengan prop `recurring={{ rule, occurrenceDate }}` di `ResponsiveModal`, dan tombol **Lewati** dengan teks bantuan "Sudah dicatat manual atau tidak terjadi bulan ini". Lewati langsung memanggil `advance` dan menampilkan toast tanpa undo (Open question #4).
-- **`components/recurring/payday-card.tsx`** (dashboard): status `ok` → "12 hari lagi gajian (25 Nov)", baris Terikat dan Bebas, dan rincian `items` yang bisa dibuka (nama, tanggal, nominal). `free < 0` → "Kurang Rp…" dengan teks. `payday_due` → "Gaji belum dicatat" + Catat. `no_payday` dengan aturan lain → "Tandai aturan gaji untuk melihat proyeksi". `hideAmounts` menyamarkan semua nominal.
+- **`components/recurring/payday-card.tsx`** (dashboard): status `ok` → "12 hari lagi gajian (25 Nov)", baris Terikat dan Bebas, dan rincian `items` yang bisa dibuka (nama, tanggal, nominal). `free < 0` → "Kurang Rp…" dengan teks. `payday_due` → "Gaji belum dicatat" + Catat. Tanpa aturan gajian, proyeksi tetap tampil karena batasnya adalah awal siklus (`SPEC-period.md` #12). `hideAmounts` menyamarkan semua nominal.
 - **`TransactionForm`:** prop opsional `recurring`. Jika ada: default dari aturan (keputusan #11), tipe dikunci, submit memanggil `advanceRule` dengan `id` dari `crypto.randomUUID()` yang dibuat sekali per form, peringatan saldo tetap berjalan, sukses → tutup modal + toast "{nama} dicatat". 409 `OCCURRENCE_STALE` → toast + tutup + revalidasi.
 - Offline (`useOnlineStatus`): tombol Catat, Lewati, dan simpan form aturan dinonaktifkan dengan teks "Butuh koneksi".
 - Mobile: layout benar di 360 px, target sentuh ≥ 44×44 px, input 16 px, kontras ≥ 4.5:1. Ikuti [DESIGN.md](DESIGN.md).
@@ -251,7 +250,7 @@ Urutan di server, dalam **satu transaksi DB**:
 - [x] Aturan tertinggal 3 bulan: `due` memuatnya dengan kejadian tertua, setelah satu `skip` `nextDueDate` = bulan berikutnya dan masih di `due`.
 - [x] `POST`/`PATCH` dengan `isPayday: true` pada aturan B saat A gajian aktif → B gajian, A tidak. `isPayday: true` dengan `type: "expense"` → 400 `fields.isPayday`. `DELETE` aturan gajian → `isPayday = false`, restore tidak bentrok.
 - [x] `PATCH { type }` → 400. `PATCH { dayOfMonth: 10 }` pada 2026-10-27 → `nextDueDate = "2026-11-10"`. `PATCH` field lain tidak mengubah `nextDueDate`.
-- [x] **Proyeksi** dengan hari ini 2026-11-13, gajian tanggal 25 (`nextDueDate 2026-11-25`), Netflix tanggal 5 terlambat (`2026-11-05`), sewa tanggal 1 (`2026-12-01`), setoran tabungan tanggal 20, saldo akun debit 3.000.000, e-wallet 200.000, kartu kredit −500.000, investasi 10.000.000, debit terarsip 999 → `status "ok"`, `daysLeft 12`, `spendable 3200000`, `committed` = Netflix + setoran (sewa tidak), `free = spendable − committed`. Gajian `nextDueDate ≤ hari ini` → `payday_due`. Tanpa gajian → `no_payday`.
+- [x] **Proyeksi** dengan hari ini 2026-11-13, gajian tanggal 25 (`nextDueDate 2026-11-25`), Netflix tanggal 5 terlambat (`2026-11-05`), sewa tanggal 1 (`2026-12-01`), setoran tabungan tanggal 20, saldo akun debit 3.000.000, e-wallet 200.000, kartu kredit −500.000, investasi 10.000.000, debit terarsip 999 → `status "ok"`, `daysLeft 12`, `spendable 3200000`, `committed` = Netflix + setoran (sewa tidak), `free = spendable − committed`. Gajian `nextDueDate ≤ hari ini` → `payday_due`. Batas `payday` proyeksi = awal siklus berikutnya (default tanggal 1; `SPEC-period.md`).
 - [x] Invarian `spendable` terhadap `GET /api/accounts`.
 - [x] **Isolasi:** user B mendapat 404 untuk `PATCH`/`DELETE`/`restore`/`advance` aturan A, `GET` B tidak pernah memuat aturan atau saldo A, dan B tidak bisa membuat aturan atau Catat ke akun/kategori A.
 - [x] Tanpa session, semua route → 401 `UNAUTHORIZED`. Body dengan `userId` atau `nextDueDate` → 400.

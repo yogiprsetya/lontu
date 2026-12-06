@@ -14,6 +14,7 @@ import { PaydayCard } from "@/components/recurring/payday-card";
 import { PeriodStepper } from "@/components/transactions/period-stepper";
 import { dashboardPeriodFromParam } from "@/lib/dashboard-period";
 import { todayInJakarta } from "@/lib/date";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import type { DashboardPeriod } from "@/lib/schemas/dashboard";
 
 /** The period lives in the URL so a refresh or a shared link shows the same dashboard. */
@@ -21,7 +22,12 @@ export function DashboardView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const period = dashboardPeriodFromParam(searchParams.get("period"), todayInJakarta());
+  const cycleStartDay = useCycleStartDay();
+  const period = dashboardPeriodFromParam(
+    searchParams.get("period"),
+    todayInJakarta(),
+    cycleStartDay,
+  );
 
   // replace, not push: stepping through months must not fill the back stack.
   function setPeriod(next: DashboardPeriod) {
@@ -33,7 +39,12 @@ export function DashboardView() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
       <div className="flex flex-col gap-3 lg:col-span-2">
         <PendingNotice />
-        <PeriodStepper period={period} onChange={setPeriod} modes={["month", "year"]} />
+        <PeriodStepper
+          period={period}
+          cycleStartDay={cycleStartDay}
+          onChange={setPeriod}
+          modes={["month", "year"]}
+        />
       </div>
 
       <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-3">

@@ -13,6 +13,7 @@ const profileColumns = {
   phone: users.phone,
   location: users.location,
   currency: users.currency,
+  cycleStartDay: users.cycleStartDay,
 };
 
 export const GET = withAuth(async (_req, { userId }) => {

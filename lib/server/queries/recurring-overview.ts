@@ -3,6 +3,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accountBalances, accounts, recurringRules } from "@/db/schema";
 import { paydayForecast } from "@/lib/payday-forecast";
+import { DEFAULT_CYCLE_START_DAY } from "@/lib/period";
 import type { RecurringOverview } from "@/lib/schemas/recurring";
 import { toRule } from "@/lib/server/recurring";
 
@@ -29,7 +30,7 @@ async function spendableBalance(userId: string) {
 export async function recurringOverview(
   userId: string,
   today: string,
-  { includeArchived = false } = {},
+  { includeArchived = false, cycleStartDay = DEFAULT_CYCLE_START_DAY } = {},
 ): Promise<RecurringOverview> {
   const [rows, spendable] = await Promise.all([
     db
@@ -52,6 +53,6 @@ export async function recurringOverview(
   return {
     rules,
     due: rules.filter((r) => !r.archivedAt && r.nextDueDate <= today),
-    forecast: paydayForecast({ rules, spendable, today }),
+    forecast: paydayForecast({ rules, spendable, today, cycleStartDay }),
   };
 }

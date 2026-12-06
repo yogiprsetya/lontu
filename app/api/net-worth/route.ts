@@ -2,13 +2,15 @@ import { badRequest, fieldError, netWorthNameTaken, invalidJson } from "@/lib/ap
 import { withAuth } from "@/lib/api/with-auth";
 import { todayInJakarta } from "@/lib/date";
 import { netWorthCreateSchema } from "@/lib/schemas/net-worth";
+import { cycleStartDayOf } from "@/lib/server/cycle";
 import { createNetWorth } from "@/lib/server/net-worth";
 import { netWorthProgress } from "@/lib/server/queries/net-worth-progress";
 
 export const GET = withAuth(async (req, { userId }) => {
   const includeArchived = new URL(req.url).searchParams.get("includeArchived") === "true";
+  const cycleStartDay = await cycleStartDayOf(userId);
   return Response.json(
-    await netWorthProgress(userId, { today: todayInJakarta(), includeArchived }),
+    await netWorthProgress(userId, { today: todayInJakarta(), includeArchived, cycleStartDay }),
   );
 });
 

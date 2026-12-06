@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { useBudgetUsage } from "@/hooks/use-budgets";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import { emptyBudgetMessage, statusLabel, usedPercent } from "@/lib/budget-format";
 import { todayInJakarta } from "@/lib/date";
 import { dashboardBudget } from "@/lib/dashboard-format";
@@ -21,6 +22,7 @@ const LINK_CLASS =
 
 function MonthBudget({ period }: { period: DashboardPeriod }) {
   const money = useAmountFormat();
+  const cycleStartDay = useCycleStartDay();
   const usage = useBudgetUsage(period);
   const budgetHref = `/budget?period=${period}`;
 
@@ -33,7 +35,10 @@ function MonthBudget({ period }: { period: DashboardPeriod }) {
   if (!card) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-muted-foreground">{emptyBudgetMessage(period, todayInJakarta())}</p>
+        <p className="text-muted-foreground">
+          {emptyBudgetMessage(period, todayInJakarta(), cycleStartDay)}
+        </p>
+
         <Link href={budgetHref} className={buttonVariants()}>
           Atur budget
         </Link>
@@ -52,6 +57,7 @@ function MonthBudget({ period }: { period: DashboardPeriod }) {
           {money(budgetedSpent)}{" "}
           <span className="font-normal text-muted-foreground">dari {money(budget)}</span>
         </p>
+
         <BudgetProgress
           percent={used.bar}
           status={status}

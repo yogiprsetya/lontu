@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
 import { accounts, budgets, categories, transactions } from "@/db/schema";
@@ -228,6 +229,57 @@ describe("dashboardSummary activity", () => {
       { bucket: "2028-01", expense: 0 },
       { bucket: "2028-02", expense: 300_000 },
     ]);
+  });
+});
+
+describe("dashboardSummary with a cycle start day", () => {
+  it("shifts a transaction across the label on the cycle date", async () => {
+    await db.insert(transactions).values([
+      {
+        userId: userA,
+        accountId: (
+          await db
+            .select({ id: accounts.id })
+            .from(accounts)
+            .where(eq(accounts.userId, userA))
+            .limit(1)
+        )[0].id,
+        type: "expense",
+        amount: 111_000,
+        date: "2026-10-24",
+        categoryId: cat.Makan,
+      },
+      {
+        userId: userA,
+        accountId: (
+          await db
+            .select({ id: accounts.id })
+            .from(accounts)
+            .where(eq(accounts.userId, userA))
+            .limit(1)
+        )[0].id,
+        type: "expense",
+        amount: 222_000,
+        date: "2026-10-25",
+        categoryId: cat.Makan,
+      },
+    ]);
+
+    const calendar = await dashboardSummary(userA, "2026-10", "2026-11-30");
+    expect(calendar.range).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+
+    const cycle = await dashboardSummary(userA, "2026-10", "2026-11-30", 25);
+    expect(cycle.range).toEqual({ from: "2026-10-25", to: "2026-11-24" });
+    // The 24 Oct row belongs to the previous cycle, the 25 Oct row to this one.
+    expect(calendar.totals.expense - cycle.totals.expense).toBeGreaterThan(0);
+  });
+
+  it("buckets the year by cycle start", async () => {
+    const { activity } = await dashboardSummary(userA, "2026", "2026-10-25", 25);
+    expect(activity[0].bucket).toBe("2026-01");
+    // Last cycle start is 25 Oct; the next one (25 Nov) is in the future.
+    expect(activity.at(-1)!.bucket).toBe("2026-10");
+    expect(activity).toHaveLength(10);
   });
 });
 

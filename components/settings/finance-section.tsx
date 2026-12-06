@@ -1,6 +1,7 @@
 "use client";
 
 import { ArchiveIcon, ChevronRightIcon, TagsIcon, WalletIcon } from "lucide-react";
+import { CycleSection } from "@/components/settings/cycle-section";
 import { Switch } from "@/components/ui/switch";
 import { useUIStore } from "@/stores/ui";
 
@@ -29,6 +30,7 @@ export function FinanceSection() {
         <span className="flex-1">Arsip</span>
         <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden />
       </button>
+      <CycleSection />
       {/* The whole row is the label so the tap target is 44px tall, not just the switch.
           A plain label, not Label, so it matches the button rows above. */}
       <label htmlFor="hide-amounts" className={`${rowClass} cursor-pointer`}>

@@ -56,17 +56,6 @@ export function PaydayCard() {
     );
   }
 
-  if (forecast.status === "no_payday") {
-    return (
-      <Card>
-        <p className="text-muted-foreground">Tandai aturan gaji untuk melihat proyeksi.</p>
-        <Link href="/recurring" className={LINK_CLASS}>
-          Buka Recurring
-        </Link>
-      </Card>
-    );
-  }
-
   if (forecast.status === "payday_due") {
     const payday = rules.find((r) => r.id === forecast.ruleId);
     return (

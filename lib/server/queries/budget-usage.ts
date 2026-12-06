@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { budgets, categories, transactions } from "@/db/schema";
 import { budgetStatus, summarizeBudgetUsage } from "@/lib/budget-status";
-import { monthRange, periodToYearMonth } from "@/lib/period";
+import { cycleMonthRange, DEFAULT_CYCLE_START_DAY, periodToYearMonth } from "@/lib/period";
 import type { BudgetPeriod } from "@/lib/schemas/budget";
 import type { BudgetUsage, BudgetUsageItem, UnbudgetedSpending } from "@/lib/schemas/budget-usage";
 
@@ -17,8 +17,12 @@ type Row = {
  * an effective version with `deleted_at` means the budget has ended. Built as JSON in one
  * statement, so bigint sums arrive as numbers and no transaction row reaches TS.
  */
-export async function budgetUsage(userId: string, period: BudgetPeriod): Promise<BudgetUsage> {
-  const { from, to } = monthRange(period);
+export async function budgetUsage(
+  userId: string,
+  period: BudgetPeriod,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+): Promise<BudgetUsage> {
+  const { from, to } = cycleMonthRange(period, cycleStartDay);
   const { year, month } = periodToYearMonth(period);
 
   const [row] = await db.execute<Row>(sql`

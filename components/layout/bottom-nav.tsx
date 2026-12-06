@@ -17,6 +17,7 @@ import {
   dashboardItem,
   isActivePath,
   moreItems,
+  settingsItem,
   type NavItem,
   transactionsItem,
 } from "./nav-items";
@@ -67,7 +68,7 @@ function MoreSlot({ active, ...props }: React.ComponentProps<"button"> & { activ
 export function BottomNav() {
   const signOut = useSignOut();
   const pathname = usePathname();
-  const moreActive = moreItems.some((i) => isActivePath(pathname, i.href));
+  const moreActive = [...moreItems, settingsItem].some((i) => isActivePath(pathname, i.href));
 
   return (
     <nav
@@ -77,10 +78,13 @@ export function BottomNav() {
       <div className="mx-auto flex max-w-lg items-center px-2 pt-1.5 pb-1">
         <NavLink item={dashboardItem} pathname={pathname} />
         <NavLink item={transactionsItem} pathname={pathname} />
+
         <div className="flex w-14 shrink-0 justify-center">
           <FabAddMenu />
         </div>
+
         <NavLink item={budgetItem} pathname={pathname} />
+
         <DropdownMenu>
           <DropdownMenuTrigger render={<MoreSlot active={moreActive} />} />
           <DropdownMenuContent side="top" align="end" sideOffset={8} className="min-w-52">
@@ -90,7 +94,14 @@ export function BottomNav() {
                 {item.label}
               </DropdownMenuItem>
             ))}
+
             <DropdownMenuSeparator />
+
+            <DropdownMenuItem render={<Link href={settingsItem.href} />}>
+              <settingsItem.icon className="size-5" aria-hidden />
+              {settingsItem.label}
+            </DropdownMenuItem>
+
             <DropdownMenuItem onClick={() => void signOut()}>
               <LogOutIcon className="size-5" aria-hidden />
               Logout

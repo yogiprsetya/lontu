@@ -65,6 +65,7 @@ describe("GET /api/me", () => {
       phone: null,
       location: null,
       currency: "IDR",
+      cycleStartDay: 1,
     });
   });
 
@@ -123,5 +124,26 @@ describe("PATCH /api/me", () => {
     signInAs(userB);
     const res = await GET(new Request("http://localhost/api/me"), ctx);
     expect(await res.json()).toMatchObject({ id: userB, displayName: "User B" });
+  });
+
+  it("stores the cycle start day, defaulting to the calendar month", async () => {
+    signInAs(userA);
+    const res = await patch({ cycleStartDay: 25 });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id: userA, cycleStartDay: 25 });
+
+    const [b] = await db.select().from(users).where(eq(users.id, userB));
+    expect(b.cycleStartDay).toBe(1);
+
+    await patch({ cycleStartDay: 1 });
+  });
+
+  it.each([0, 32, 1.5])("rejects cycleStartDay %s", async (cycleStartDay) => {
+    signInAs(userA);
+    const res = await patch({ cycleStartDay });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.fields).toHaveProperty("cycleStartDay");
   });
 });

@@ -54,6 +54,7 @@ type RowMenuProps = {
 // Lewati acts on the next occurrence even before it is due (spec decision #10).
 function RowMenu({ rule, online, onArchive }: RowMenuProps) {
   const suffix = online ? "" : " · Butuh koneksi";
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -68,10 +69,12 @@ function RowMenu({ rule, online, onArchive }: RowMenuProps) {
       >
         <EllipsisVerticalIcon className="size-5" aria-hidden />
       </DropdownMenuTrigger>
+
       <DropdownMenuContent align="end">
         <DropdownMenuItem disabled={!online} onClick={() => void skipOccurrence(rule)}>
           Lewati{suffix}
         </DropdownMenuItem>
+
         <DropdownMenuItem disabled={!online} onClick={onArchive}>
           Arsipkan{suffix}
         </DropdownMenuItem>

@@ -148,13 +148,13 @@ afterAll(async () => {
 });
 
 describe("recurringOverview forecast", () => {
-  it("projects the spec scenario", async () => {
+  it("projects the spec scenario until the next cycle start", async () => {
     const { forecast, rules } = await recurringOverview(userA, today);
     const id = (name: string) => rules.find((r) => r.name === name)!.id;
     expect(forecast).toEqual({
       status: "ok",
-      payday: "2026-11-25",
-      daysLeft: 12,
+      payday: "2026-12-01",
+      daysLeft: 18,
       spendable: 3_200_000,
       committed: 1_186_000,
       free: 2_014_000,
@@ -163,6 +163,11 @@ describe("recurringOverview forecast", () => {
         { ruleId: id("Setoran"), dueDate: "2026-11-20", amount: 1_000_000 },
       ],
     });
+  });
+
+  it("follows the owner's cycle start for the payday boundary", async () => {
+    const { forecast } = await recurringOverview(userA, today, { cycleStartDay: 25 });
+    expect(forecast).toMatchObject({ status: "ok", payday: "2026-11-25", daysLeft: 12 });
   });
 
   it("matches paydayForecast over the same rules", async () => {
@@ -199,7 +204,13 @@ describe("recurringOverview forecast", () => {
 
   it("never mixes user A's balances or rules into user B's forecast", async () => {
     const { forecast, rules } = await recurringOverview(userB, today);
-    expect(forecast).toEqual({ status: "no_payday" });
+    // Only B's own bill counts, never A's Netflix/Setoran.
+    expect(forecast).toMatchObject({
+      status: "ok",
+      spendable: 7_000_000,
+      committed: 9_000_000,
+      items: [{ dueDate: "2026-11-15", amount: 9_000_000 }],
+    });
     expect(rules.map((r) => r.name)).toEqual(["B"]);
   });
 
@@ -212,7 +223,7 @@ describe("recurringOverview forecast", () => {
       const body = (await res.json()) as RecurringOverview;
       expect(body.forecast).toMatchObject({
         status: "ok",
-        daysLeft: 12,
+        daysLeft: 18,
         spendable: 3_200_000,
         committed: 1_186_000,
       });

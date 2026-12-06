@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { parsePeriod, periodToRange, type Period } from "@/lib/period";
+import {
+  cycleMonthRange,
+  cycleRange,
+  DEFAULT_CYCLE_START_DAY,
+  parsePeriod,
+  periodMode,
+  periodOfDate,
+  type Period,
+} from "@/lib/period";
 import { CATEGORY_KIND_FOR, type CategoryKind } from "@/lib/schemas/category";
 import { LIST_TRANSACTION_TYPES, type ListTransactionType } from "@/lib/schemas/transaction";
 import { isSystemTransactionType } from "@/lib/transaction-types";
@@ -15,10 +23,20 @@ function validUuid(value: string | null) {
   return value !== null && z.uuid().safeParse(value).success ? value : undefined;
 }
 
-export function parseFilters(params: Pick<URLSearchParams, "get">, today: string): ListFilters {
+export function parseFilters(
+  params: Pick<URLSearchParams, "get">,
+  today: string,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+): ListFilters {
   const type = params.get("type");
+  const currentPeriod = periodOfDate(today, cycleStartDay);
   const filters: ListFilters = {
-    period: parsePeriod(params.get("period"), { modes: ["month", "year", "all"], today }),
+    period: parsePeriod(params.get("period"), {
+      modes: ["month", "year", "all"],
+      today,
+      max: currentPeriod,
+      fallback: currentPeriod,
+    }),
   };
   if (type && (LIST_TRANSACTION_TYPES as readonly string[]).includes(type))
     filters.type = type as ListTransactionType;
@@ -30,8 +48,11 @@ export function parseFilters(params: Pick<URLSearchParams, "get">, today: string
 }
 
 /** Query for the API and the SWR key. Fixed param order so equal filters give equal keys. */
-export function filtersToSearchParams({ period, type, accountId, categoryId }: ListFilters) {
-  const { from, to } = periodToRange(period);
+export function filtersToSearchParams(
+  { period, type, accountId, categoryId }: ListFilters,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
+  const { from, to } = cycleRange(period, cycleStartDay);
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({ type, accountId, categoryId, from, to })) {
     if (value) params.set(key, value);
@@ -77,20 +98,25 @@ export function normalizeFilters(
 }
 
 /** `<period>` in the download name; a range that is not a whole month or year is spelled out. */
-export function exportFilename({ from, to }: { from?: string; to?: string }) {
+export function exportFilename(
+  { from, to }: { from?: string; to?: string },
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
   if (!from && !to) return "lontu-transaksi-semua.csv";
   const month = from?.slice(0, 7);
-  if (from && to && month && periodToRange(month).from === from && periodToRange(month).to === to) {
-    return `lontu-transaksi-${month}.csv`;
+  if (from && to && month && periodMode(month) === "month") {
+    const range = cycleMonthRange(month, cycleStartDay);
+    if (range.from === from && range.to === to) return `lontu-transaksi-${month}.csv`;
   }
   const year = from?.slice(0, 4);
-  if (from && to && year && periodToRange(year).from === from && periodToRange(year).to === to) {
-    return `lontu-transaksi-${year}.csv`;
+  if (from && to && year && periodMode(year) === "year") {
+    const range = cycleRange(year, cycleStartDay);
+    if (range.from === from && range.to === to) return `lontu-transaksi-${year}.csv`;
   }
   return `lontu-transaksi-${from ?? ""}_${to ?? ""}.csv`;
 }
 
-export function exportHref(filters: ListFilters) {
-  const query = filtersToSearchParams(filters).toString();
+export function exportHref(filters: ListFilters, cycleStartDay = DEFAULT_CYCLE_START_DAY) {
+  const query = filtersToSearchParams(filters, cycleStartDay).toString();
   return query ? `/api/transactions/export?${query}` : "/api/transactions/export";
 }

@@ -40,7 +40,7 @@ Migrasi baru (bukan mengubah/menghapus kolom) mengganti constraint `transactions
 Aturan:
 
 - Dibuat **hanya** oleh `PATCH /api/accounts/[id]` saat `initialBalance` berubah: `amount = initialBalance baru − saldo awal efektif`, `date` = hari ini (Asia/Jakarta), `description = "Penyesuaian saldo awal"`, `to_account_id` dan `category_id` null. Selisih 0 tidak membuat baris.
-- **Saldo awal efektif** = `initial_balance + sum(amount adjustment saldo awal yang tidak dihapus)`. Adjustment `"Koreksi saldo"` tidak dihitung ke `Account.initialBalance`; ia hanya mengubah saldo saat ini.
+- **Saldo awal efektif** = `initial_balance + sum(amount adjustment saldo awal yang tidak dihapus)`. Hanya adjustment berdeskripsi `"Penyesuaian saldo awal"` yang dihitung. Adjustment koreksi saldo tidak dihitung ke `Account.initialBalance` apa pun deskripsinya; ia hanya mengubah saldo saat ini.
 - Insert adjustment dan pembacaan saldo awal efektif berjalan dalam satu transaksi DB dengan `select … for update` pada baris akun, supaya dua edit bersamaan tidak menghitung selisih dari angka yang sama.
 - `adjustment` **tidak** ditambahkan ke `TRANSACTION_TYPES` (`lib/transaction-types.ts`), jadi tidak bisa dibuat lewat `/add/[type]` atau API transaksi. Modul `transactions` menampilkannya di daftar sebagai "Penyesuaian" dan boleh soft-delete (saldo ikut kembali). Modul `dashboard` dan `budgets` hanya menghitung income/expense/saving, jadi adjustment otomatis tidak ikut.
 

@@ -3,8 +3,9 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { todayInJakarta } from "@/lib/date";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import type { BudgetPeriod } from "@/lib/schemas/budget";
-import { formatPeriodLabel, shiftPeriod } from "@/lib/period";
+import { formatCycleRange, formatPeriodLabel, periodOfDate, shiftPeriod } from "@/lib/period";
 
 export function MonthStepper({
   period,
@@ -15,6 +16,9 @@ export function MonthStepper({
 }) {
   const previous = shiftPeriod(period, -1);
   const next = shiftPeriod(period, 1);
+  const cycleStartDay = useCycleStartDay();
+  const today = todayInJakarta();
+  const range = formatCycleRange(period, cycleStartDay);
 
   return (
     <div className="surface flex min-w-0 flex-1 items-center justify-between gap-1 p-1.5">
@@ -28,18 +32,18 @@ export function MonthStepper({
       >
         <ChevronLeftIcon aria-hidden />
       </Button>
-      <p
-        className="min-w-0 flex-1 truncate text-center font-heading text-lg font-bold"
-        aria-live="polite"
-      >
-        {formatPeriodLabel(period)}
+      <p className="min-w-0 flex-1 text-center font-heading text-lg font-bold" aria-live="polite">
+        <span className="block truncate">{formatPeriodLabel(period)}</span>
+        {range && (
+          <span className="block truncate text-xs font-normal text-muted-foreground">{range}</span>
+        )}
       </p>
       <Button
         variant="secondary"
         size="icon"
         className="shrink-0"
         aria-label="Bulan berikutnya"
-        disabled={next > todayInJakarta().slice(0, 7)}
+        disabled={next > periodOfDate(today, cycleStartDay)}
         onClick={() => onChange(next)}
       >
         <ChevronRightIcon aria-hidden />

@@ -270,7 +270,8 @@ describe("GET /api/recurring", () => {
     const body = await overview();
     expect(body.rules.map((r) => r.id)).toEqual([today.id, a.id, b.id]);
     expect(body.due.map((r) => r.id)).toEqual([today.id]);
-    expect(body.forecast).toEqual({ status: "no_payday" });
+    // No payday rule, but the cycle still sets the boundary, so a projection exists.
+    expect(body.forecast).toMatchObject({ status: "ok" });
   });
 
   it("includes archived rules in rules only when asked, never in due", async () => {

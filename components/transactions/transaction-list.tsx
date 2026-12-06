@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccounts } from "@/hooks/use-accounts";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { useCategories } from "@/hooks/use-categories";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import { useTransactions } from "@/hooks/use-transactions";
 import { todayInJakarta } from "@/lib/date";
 import type { Transaction } from "@/lib/schemas/transaction";
@@ -74,7 +75,8 @@ export function TransactionList({ filters }: { filters: ListFilters }) {
 }
 
 function SavedTransactions({ filters }: { filters: ListFilters }) {
-  const tx = useTransactions(filters);
+  const cycleStartDay = useCycleStartDay();
+  const tx = useTransactions(filters, cycleStartDay);
   const accounts = useAccounts({ includeArchived: true });
   const categories = useCategories({ includeArchived: true });
   const accountNames = useMemo(() => nameMap(accounts.data), [accounts.data]);

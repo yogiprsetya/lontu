@@ -1,6 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { dashboardMode, dashboardPeriodFromParam, dashboardRanges } from "@/lib/dashboard-period";
 
+describe("dashboardRanges, cycle", () => {
+  it("cuts both cycles at the same offset from their start", () => {
+    expect(dashboardRanges("2026-12", "2026-12-30", 25)).toEqual({
+      range: { from: "2026-12-25", to: "2026-12-30" },
+      previous: { period: "2026-11", range: { from: "2026-11-25", to: "2026-11-30" } },
+    });
+  });
+
+  it("clamps the previous cycle's end to its own last day", () => {
+    expect(dashboardRanges("2026-03", "2026-03-31", 31).previous.range).toEqual({
+      from: "2026-02-28",
+      to: "2026-02-28",
+    });
+  });
+
+  it("compares a past cycle in full", () => {
+    expect(dashboardRanges("2026-10", "2026-12-30", 25)).toEqual({
+      range: { from: "2026-10-25", to: "2026-11-24" },
+      previous: { period: "2026-09", range: { from: "2026-09-25", to: "2026-10-24" } },
+    });
+  });
+});
+
 describe("dashboardMode", () => {
   it("tells months from years", () => {
     expect(dashboardMode("2026-10")).toBe("month");
@@ -54,10 +77,11 @@ describe("dashboardRanges, month", () => {
 });
 
 describe("dashboardRanges, year", () => {
-  it("cuts the current year at today and last year at the same day, 29 Feb to 28 Feb", () => {
+  it("cuts the current year at today and the year before at the same elapsed days", () => {
+    // 2028-01-01..02-29 is 60 days; 2027-01-01 + 59 days is 2027-03-01.
     expect(dashboardRanges("2028", "2028-02-29")).toEqual({
       range: { from: "2028-01-01", to: "2028-02-29" },
-      previous: { period: "2027", range: { from: "2027-01-01", to: "2027-02-28" } },
+      previous: { period: "2027", range: { from: "2027-01-01", to: "2027-03-01" } },
     });
   });
 

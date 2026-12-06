@@ -6,6 +6,11 @@ export const profileSchema = z
     phone: z.string().trim().max(32, "Maksimal 32 karakter").nullable(),
     location: z.string().trim().max(100, "Maksimal 100 karakter").nullable(),
     currency: z.literal("IDR", "Saat ini hanya IDR"),
+    // The financial month starts on this day (SPEC-period). 1 keeps the calendar month.
+    cycleStartDay: z
+      .int("Tanggal awal tidak valid")
+      .min(1, "Minimal tanggal 1")
+      .max(31, "Maksimal tanggal 31"),
   })
   .partial();
 
@@ -19,4 +24,5 @@ export type Profile = {
   phone: string | null;
   location: string | null;
   currency: string;
+  cycleStartDay: number;
 };

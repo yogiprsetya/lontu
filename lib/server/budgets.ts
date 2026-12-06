@@ -4,7 +4,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { budgets, categories } from "@/db/schema";
 import { todayInJakarta } from "@/lib/date";
-import { periodToYearMonth, yearMonthToPeriod } from "@/lib/period";
+import { periodOfDate, periodToYearMonth, yearMonthToPeriod } from "@/lib/period";
+import { cycleStartDayOf } from "@/lib/server/cycle";
 import type { BudgetCreateInput, BudgetUpdateInput, BudgetVersion } from "@/lib/schemas/budget";
 import type { SpendingType } from "@/lib/schemas/category";
 
@@ -99,7 +100,10 @@ function clash(
   if (others.some((v) => v.name.toLowerCase() === name.toLowerCase())) return { nameTaken: true };
 }
 
-const currentPeriod = () => todayInJakarta().slice(0, 7);
+/** Writes land in the cycle in progress, not the calendar month (SPEC-period). */
+async function currentPeriod(userId: string) {
+  return periodOfDate(todayInJakarta(), await cycleStartDayOf(userId));
+}
 
 /**
  * Takes the write lock, then reads the month's effective versions. `current` is budget `id`'s,
@@ -118,7 +122,7 @@ export async function createBudget(
   userId: string,
   input: BudgetCreateInput,
 ): Promise<BudgetWriteResult> {
-  const period = currentPeriod();
+  const period = await currentPeriod(userId);
 
   return db.transaction(async (tx) => {
     await lockBudgets(tx, userId);
@@ -145,7 +149,7 @@ export async function updateBudget(
   input: BudgetUpdateInput,
 ): Promise<BudgetWriteResult | undefined> {
   if (!z.uuid().safeParse(id).success) return undefined;
-  const period = currentPeriod();
+  const period = await currentPeriod(userId);
 
   return db.transaction(async (tx) => {
     const { shown, current } = await lockedCurrent(tx, userId, id, period);
@@ -183,7 +187,7 @@ export async function updateBudget(
  */
 export async function endBudget(userId: string, id: string): Promise<BudgetVersion | undefined> {
   if (!z.uuid().safeParse(id).success) return undefined;
-  const period = currentPeriod();
+  const period = await currentPeriod(userId);
 
   return db.transaction(async (tx) => {
     const { current, inPeriod } = await lockedCurrent(tx, userId, id, period);
@@ -221,7 +225,7 @@ export async function restoreBudget(
   id: string,
 ): Promise<BudgetVersion | { restoreConflict: true } | undefined> {
   if (!z.uuid().safeParse(id).success) return undefined;
-  const period = currentPeriod();
+  const period = await currentPeriod(userId);
 
   return db.transaction(async (tx) => {
     const { shown, current, inPeriod } = await lockedCurrent(tx, userId, id, period);

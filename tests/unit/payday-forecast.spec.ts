@@ -45,13 +45,13 @@ const saving = rule({
 });
 
 describe("paydayForecast", () => {
-  it("projects the spec scenario until the next payday", () => {
+  it("projects until the next cycle start (calendar month by default)", () => {
     expect(
       paydayForecast({ rules: [salary, netflix, rent, saving], spendable: 3_200_000, today }),
     ).toEqual({
       status: "ok",
-      payday: "2026-11-25",
-      daysLeft: 12,
+      payday: "2026-12-01",
+      daysLeft: 18,
       spendable: 3_200_000,
       committed: 1_186_000,
       free: 2_014_000,
@@ -60,6 +60,17 @@ describe("paydayForecast", () => {
         { ruleId: "Dana darurat", dueDate: "2026-11-20", amount: 1_000_000 },
       ],
     });
+  });
+
+  it("projects until the owner's cycle start", () => {
+    const result = paydayForecast({
+      rules: [salary, netflix, rent, saving],
+      spendable: 0,
+      today,
+      cycleStartDay: 25,
+    });
+    // 2026-11-13 is in the 2026-10-25..2026-11-24 cycle.
+    expect(result).toMatchObject({ status: "ok", payday: "2026-11-25", daysLeft: 12 });
   });
 
   it("commits a recurring deposit like an expense", () => {
@@ -77,13 +88,15 @@ describe("paydayForecast", () => {
     );
   });
 
-  it("is no_payday without an active payday rule", () => {
-    expect(paydayForecast({ rules: [netflix], spendable: 0, today })).toEqual({
-      status: "no_payday",
+  it("projects a cycle without any payday rule", () => {
+    // The cycle start is the payday boundary, so a rule is not required.
+    expect(paydayForecast({ rules: [netflix], spendable: 0, today })).toMatchObject({
+      status: "ok",
+      payday: "2026-12-01",
     });
     const archived = { ...salary, archivedAt: "2026-11-01T00:00:00.000Z" };
-    expect(paydayForecast({ rules: [archived, netflix], spendable: 0, today })).toEqual({
-      status: "no_payday",
+    expect(paydayForecast({ rules: [archived, netflix], spendable: 0, today })).toMatchObject({
+      status: "ok",
     });
   });
 
@@ -100,8 +113,8 @@ describe("paydayForecast", () => {
     },
   );
 
-  it("leaves out an occurrence that falls on payday itself", () => {
-    const onPayday = rule({ name: "Listrik", dayOfMonth: 25, nextDueDate: "2026-11-25" });
+  it("leaves out an occurrence that falls on the cycle start itself", () => {
+    const onPayday = rule({ name: "Listrik", dayOfMonth: 1, nextDueDate: "2026-12-01" });
     const result = paydayForecast({ rules: [salary, onPayday], spendable: 0, today });
     expect(result.status === "ok" && result.items).toEqual([]);
   });

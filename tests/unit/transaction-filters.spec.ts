@@ -69,6 +69,14 @@ describe("filtersToSearchParams (API / SWR key)", () => {
     const b = filtersToSearchParams({ accountId: ACCOUNT, type: "income", period: "2026-10" });
     expect(a.toString()).toBe(b.toString());
   });
+
+  it("expands a cycle instead of the calendar month", () => {
+    const params = filtersToSearchParams({ period: "2026-12" }, 25);
+    expect(params.toString()).toBe("from=2026-12-25&to=2027-01-24");
+    expect(filtersToSearchParams({ period: "2026" }, 25).toString()).toBe(
+      "from=2026-01-25&to=2027-01-24",
+    );
+  });
 });
 
 describe("filtersToUrl and round trip", () => {

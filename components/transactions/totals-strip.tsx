@@ -4,6 +4,7 @@ import { LoadError } from "@/components/settings/load-error";
 import { TYPE_STYLES } from "@/components/transactions/type-styles";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAmountFormat, useAmountsHidden } from "@/hooks/use-amount-format";
+import { useCycleStartDay } from "@/hooks/use-profile";
 import { useTransactionTotals } from "@/hooks/use-transactions";
 import { abbreviateIDR, formatIDR } from "@/lib/money";
 import type { ListFilters } from "@/lib/transaction-filters";
@@ -21,7 +22,8 @@ const compactIDR = (amount: number) =>
 export function TotalsStrip({ filters }: { filters: ListFilters }) {
   const money = useAmountFormat();
   const hidden = useAmountsHidden();
-  const { data, error, mutate } = useTransactionTotals(filters);
+  const cycleStartDay = useCycleStartDay();
+  const { data, error, mutate } = useTransactionTotals(filters, cycleStartDay);
 
   if (error) return <LoadError message="Gagal memuat total." onRetry={() => void mutate()} />;
 

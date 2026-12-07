@@ -44,6 +44,11 @@ import {
 
 type FormValues = z.input<typeof recurringCreateSchema>;
 
+type ControlledField = {
+  value: string | undefined;
+  onChange: (value: string) => void;
+};
+
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 const NAME_PLACEHOLDERS: Record<RecurringType, string> = {
@@ -152,7 +157,6 @@ export function RecurringForm({
       <FormField id="recurring-name" label="Nama" error={errors.name?.message}>
         <Input
           id="recurring-name"
-
           autoComplete="off"
           maxLength={60}
           placeholder={NAME_PLACEHOLDERS[type]}
@@ -206,22 +210,13 @@ export function RecurringForm({
           control={control}
           name="toAccountId"
           render={({ field }) => (
-            <FormField
-              id="recurring-to-account"
-              label="Ke akun aset"
+            <RecurringDestinationField
+              field={field}
               error={errors.toAccountId?.message}
-            >
-              <AccountPicker
-                id="recurring-to-account"
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                exclude={accountId || undefined}
-                accountType="asset"
-                keep={rule?.toAccountId ?? undefined}
-                invalid={!!errors.toAccountId}
-                describedBy="recurring-to-account-message"
-              />
-            </FormField>
+              exclude={accountId || undefined}
+              keep={rule?.toAccountId ?? undefined}
+              invalid={!!errors.toAccountId}
+            />
           )}
         />
       ) : (
@@ -229,18 +224,13 @@ export function RecurringForm({
           control={control}
           name="categoryId"
           render={({ field }) => (
-            <FormField id="recurring-category" label="Kategori" error={errors.categoryId?.message}>
-              <CategoryPicker
-                key={type}
-                id="recurring-category"
-                kind={CATEGORY_KIND_FOR[type]}
-                keep={rule?.categoryId ?? undefined}
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                invalid={!!errors.categoryId}
-                describedBy="recurring-category-message"
-              />
-            </FormField>
+            <RecurringCategoryField
+              field={field}
+              type={type as Exclude<RecurringType, "transfer">}
+              error={errors.categoryId?.message}
+              keep={rule?.categoryId ?? undefined}
+              invalid={!!errors.categoryId}
+            />
           )}
         />
       )}
@@ -329,5 +319,63 @@ export function RecurringForm({
         />
       )}
     </form>
+  );
+}
+
+function RecurringDestinationField({
+  field,
+  error,
+  exclude,
+  keep,
+  invalid,
+}: {
+  field: ControlledField;
+  error?: string;
+  exclude?: string;
+  keep?: string;
+  invalid: boolean;
+}) {
+  return (
+    <FormField id="recurring-to-account" label="Ke akun aset" error={error}>
+      <AccountPicker
+        id="recurring-to-account"
+        value={field.value ?? ""}
+        onChange={field.onChange}
+        exclude={exclude}
+        accountType="asset"
+        keep={keep}
+        invalid={invalid}
+        describedBy="recurring-to-account-message"
+      />
+    </FormField>
+  );
+}
+
+function RecurringCategoryField({
+  field,
+  type,
+  error,
+  keep,
+  invalid,
+}: {
+  field: ControlledField;
+  type: Exclude<RecurringType, "transfer">;
+  error?: string;
+  keep?: string;
+  invalid: boolean;
+}) {
+  return (
+    <FormField id="recurring-category" label="Kategori" error={error}>
+      <CategoryPicker
+        key={type}
+        id="recurring-category"
+        kind={CATEGORY_KIND_FOR[type]}
+        keep={keep}
+        value={field.value ?? ""}
+        onChange={field.onChange}
+        invalid={invalid}
+        describedBy="recurring-category-message"
+      />
+    </FormField>
   );
 }

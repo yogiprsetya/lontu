@@ -197,36 +197,41 @@ export function NetWorthView() {
   } else if (!visibleNetWorths || !assets || !accounts.data) {
     content = <ViewSkeleton />;
   } else {
-    content = (
-      <>
-        {visibleNetWorths.length === 0 ? (
-          <NoNetWorths onCreate={() => setCreating(true)} />
-        ) : (
-          <NetWorthList
-            netWorths={visibleNetWorths}
-            accounts={accountsById}
+    const netWorthContent =
+      visibleNetWorths.length === 0 ? (
+        <NoNetWorths onCreate={() => setCreating(true)} />
+      ) : (
+        <NetWorthList
+          netWorths={visibleNetWorths}
+          accounts={accountsById}
+          assets={assets}
+          today={today}
+          online={online}
+          onValue={online ? setValuingId : undefined}
+          onEdit={setEditingId}
+          onArchive={(netWorth) => void archive(netWorth)}
+        />
+      );
+    const assetContent =
+      assets.length === 0 ? (
+        <NoAssets />
+      ) : (
+        <>
+          <AssetValues
             assets={assets}
+            accounts={accountsById}
             today={today}
             online={online}
-            onValue={online ? setValuingId : undefined}
-            onEdit={setEditingId}
-            onArchive={(netWorth) => void archive(netWorth)}
+            onValue={setValuingId}
           />
-        )}
-        {assets.length === 0 ? (
-          <NoAssets />
-        ) : (
-          <>
-            <AssetValues
-              assets={assets}
-              accounts={accountsById}
-              today={today}
-              online={online}
-              onValue={setValuingId}
-            />
-            <AssetHistory assets={assets} accounts={accountsById} />
-          </>
-        )}
+          <AssetHistory assets={assets} accounts={accountsById} />
+        </>
+      );
+
+    content = (
+      <>
+        {netWorthContent}
+        {assetContent}
       </>
     );
   }

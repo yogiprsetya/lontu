@@ -69,20 +69,7 @@ export function CategoryBreakdown({ period }: { period: DashboardPeriod }) {
           aria-label={`Pengeluaran per kategori, total ${money(data.totals.expense)}`}
         >
           {slices.map((slice) => {
-            const row = (
-              <>
-                <span
-                  aria-hidden
-                  className="size-3 shrink-0 rounded-full"
-                  style={{ background: slice.color }}
-                />
-                <span className="min-w-0 flex-1 truncate">{slice.name}</span>
-                <span className="shrink-0 text-sm tabular-nums">{money(slice.amount)}</span>
-                <span className="w-10 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
-                  {slice.percent}%
-                </span>
-              </>
-            );
+            const rowContent = <CategoryBreakdownRow slice={slice} money={money} />;
             return (
               <li key={slice.key}>
                 {slice.categoryId ? (
@@ -90,10 +77,10 @@ export function CategoryBreakdown({ period }: { period: DashboardPeriod }) {
                     href={`/transactions?${filtersToUrl({ period, type: "expense", categoryId: slice.categoryId })}`}
                     className={ROW_CLASS}
                   >
-                    {row}
+                    {rowContent}
                   </Link>
                 ) : (
-                  <div className={ROW_CLASS}>{row}</div>
+                  <div className={ROW_CLASS}>{rowContent}</div>
                 )}
               </li>
             );
@@ -113,5 +100,28 @@ export function CategoryBreakdown({ period }: { period: DashboardPeriod }) {
       </SectionTitle>
       {content}
     </section>
+  );
+}
+
+function CategoryBreakdownRow({
+  slice,
+  money,
+}: {
+  slice: { color: string; name: string; amount: number; percent: number };
+  money: (amount: number) => string;
+}) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="size-3 shrink-0 rounded-full"
+        style={{ background: slice.color }}
+      />
+      <span className="min-w-0 flex-1 truncate">{slice.name}</span>
+      <span className="shrink-0 text-sm tabular-nums">{money(slice.amount)}</span>
+      <span className="w-10 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
+        {slice.percent}%
+      </span>
+    </>
   );
 }

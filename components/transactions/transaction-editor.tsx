@@ -69,15 +69,19 @@ export function TransactionEditor({ id }: { id: string }) {
   if (error) return <LoadError message="Gagal memuat transaksi." onRetry={() => void mutate()} />;
   if (!data) return <Skeleton className="h-96 w-full" aria-label="Memuat transaksi" />;
 
+  let editor;
+
+  if (data.type === "transfer") {
+    editor = <EditTransferForm transaction={data} />;
+  } else if (isSystemTransactionType(data.type)) {
+    editor = <AdjustmentCard transaction={data} />;
+  } else {
+    editor = <EditTransactionForm type={data.type} transaction={data} />;
+  }
+
   return (
     <>
-      {data.type === "transfer" ? (
-        <EditTransferForm transaction={data} />
-      ) : isSystemTransactionType(data.type) ? (
-        <AdjustmentCard transaction={data} />
-      ) : (
-        <EditTransactionForm type={data.type} transaction={data} />
-      )}
+      {editor}
       <DeleteButton id={data.id} />
     </>
   );

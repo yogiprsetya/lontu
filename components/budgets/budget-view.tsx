@@ -41,6 +41,15 @@ function ViewSkeleton() {
   );
 }
 
+function EmptyBudget({ message, onAdd }: { message: string; onAdd?: () => void }) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed px-6 py-8 text-center">
+      <p className="text-muted-foreground">{message}</p>
+      {onAdd && <Button onClick={onAdd}>Tambah budget</Button>}
+    </div>
+  );
+}
+
 type ListProps = { usage: BudgetUsage; names: Map<string, string> };
 
 /** "Makan, Jajan" for the rows' `categoryId`s, in their order. */
@@ -108,7 +117,9 @@ export function BudgetView() {
   }
 
   const error = usage.error ?? categories.error;
+
   let content;
+
   if (error) {
     content = (
       <LoadError
@@ -137,10 +148,10 @@ export function BudgetView() {
     content = (
       <>
         {usage.data.items.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed px-6 py-8 text-center">
-            <p className="text-muted-foreground">{emptyBudgetMessage(period, today)}</p>
-            {isCurrent && <Button onClick={() => setAdding(true)}>Tambah budget</Button>}
-          </div>
+          <EmptyBudget
+            message={emptyBudgetMessage(period, today)}
+            onAdd={isCurrent ? () => setAdding(true) : undefined}
+          />
         ) : (
           <BudgetList usage={usage.data} names={names} onOpen={setOpenId} />
         )}

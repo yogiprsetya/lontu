@@ -50,6 +50,63 @@ export function ManageCategories({ open, onClose, initialKind }: ManageCategorie
     }
   }
 
+  const footer =
+    view.kind === "list" ? (
+      <Button className="mx-auto" onClick={() => setView({ kind: "create" })}>
+        <PlusIcon aria-hidden />
+        Tambah kategori {KIND_LABELS[tab]}
+      </Button>
+    ) : (
+      <FormActions form="category-form" onCancel={toList} isSubmitting={saving} />
+    );
+
+  let content;
+
+  if (view.kind === "list") {
+    content = (
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value as CategoryKind)}
+        className="gap-4 pb-2"
+      >
+        <TabsList className="w-full">
+          {CATEGORY_KINDS.map((kind) => (
+            <TabsTrigger key={kind} value={kind}>
+              {KIND_LABELS[kind]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        {CATEGORY_KINDS.map((kind) => (
+          <TabsContent key={kind} value={kind}>
+            <CategoryList kind={kind} onEdit={(category) => setView({ kind: "edit", category })} />
+          </TabsContent>
+        ))}
+      </Tabs>
+    );
+  } else if (view.kind === "create") {
+    content = <CategoryForm kind={tab} onDone={toList} onSubmitting={setSaving} />;
+  } else {
+    content = (
+      <CategoryForm
+        key={view.category.id}
+        kind={view.category.kind}
+        category={view.category}
+        onDone={toList}
+        onSubmitting={setSaving}
+      >
+        <ArchiveButton
+          label="Arsipkan kategori"
+          name={view.category.name}
+          description="Kategori disembunyikan dari daftar dan pilihan, tetapi tetap tercatat di transaksi lama. Kamu bisa memulihkannya kapan saja."
+          archive={() => archiveCategory(view.category.id)}
+          onArchived={toList}
+          disabled={saving}
+        />
+      </CategoryForm>
+    );
+  }
+
   return (
     <ResponsiveModal
       open={open}
@@ -59,60 +116,9 @@ export function ManageCategories({ open, onClose, initialKind }: ManageCategorie
       description={
         view.kind === "list" ? "Kategori untuk income, saving, dan spending." : undefined
       }
-      footer={
-        view.kind === "list" ? (
-          <Button className="mx-auto" onClick={() => setView({ kind: "create" })}>
-            <PlusIcon aria-hidden />
-            Tambah kategori {KIND_LABELS[tab]}
-          </Button>
-        ) : (
-          <FormActions form="category-form" onCancel={toList} isSubmitting={saving} />
-        )
-      }
+      footer={footer}
     >
-      {view.kind === "list" ? (
-        <Tabs
-          value={tab}
-          onValueChange={(value) => setTab(value as CategoryKind)}
-          className="gap-4 pb-2"
-        >
-          <TabsList className="w-full">
-            {CATEGORY_KINDS.map((kind) => (
-              <TabsTrigger key={kind} value={kind}>
-                {KIND_LABELS[kind]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          {CATEGORY_KINDS.map((kind) => (
-            <TabsContent key={kind} value={kind}>
-              <CategoryList
-                kind={kind}
-                onEdit={(category) => setView({ kind: "edit", category })}
-              />
-            </TabsContent>
-          ))}
-        </Tabs>
-      ) : view.kind === "create" ? (
-        <CategoryForm kind={tab} onDone={toList} onSubmitting={setSaving} />
-      ) : (
-        <CategoryForm
-          key={view.category.id}
-          kind={view.category.kind}
-          category={view.category}
-          onDone={toList}
-          onSubmitting={setSaving}
-        >
-          <ArchiveButton
-            label="Arsipkan kategori"
-            name={view.category.name}
-            description="Kategori disembunyikan dari daftar dan pilihan, tetapi tetap tercatat di transaksi lama. Kamu bisa memulihkannya kapan saja."
-            archive={() => archiveCategory(view.category.id)}
-            onArchived={toList}
-            disabled={saving}
-          />
-        </CategoryForm>
-      )}
+      {content}
     </ResponsiveModal>
   );
 }

@@ -61,6 +61,32 @@ export function ManageAccounts({ open, onClose }: { open: boolean; onClose: () =
     toList();
   }
 
+  const footer =
+    view.kind === "list" ? (
+      <Button onClick={() => setView({ kind: "create" })}>
+        <PlusIcon aria-hidden />
+        Tambah akun
+      </Button>
+    ) : view.kind === "reconcile" ? (
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1"
+          onClick={toList}
+          disabled={saving}
+        >
+          Batal
+        </Button>
+
+        <Button type="submit" form="reconcile-form" className="flex-1" disabled={saving}>
+          {saving ? "Menyimpan…" : "Koreksi saldo"}
+        </Button>
+      </div>
+    ) : (
+      <FormActions form="account-form" onCancel={toList} isSubmitting={saving} />
+    );
+
   return (
     <ResponsiveModal
       open={open}
@@ -68,32 +94,7 @@ export function ManageAccounts({ open, onClose }: { open: boolean; onClose: () =
       title={titles[view.kind]}
       dismissible={!saving}
       description={view.kind === "list" ? "Rekening, e-wallet, kartu kredit, dan aset." : undefined}
-      footer={
-        view.kind === "list" ? (
-          <Button onClick={() => setView({ kind: "create" })}>
-            <PlusIcon aria-hidden />
-            Tambah akun
-          </Button>
-        ) : view.kind === "reconcile" ? (
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={toList}
-              disabled={saving}
-            >
-              Batal
-            </Button>
-
-            <Button type="submit" form="reconcile-form" className="flex-1" disabled={saving}>
-              {saving ? "Menyimpan…" : "Koreksi saldo"}
-            </Button>
-          </div>
-        ) : (
-          <FormActions form="account-form" onCancel={toList} isSubmitting={saving} />
-        )
-      }
+      footer={footer}
     >
       {view.kind === "list" && (
         <ScrollArea className="w-full lg:h-80 h-96 pr-1">

@@ -109,28 +109,21 @@ export function SummaryCards({ period }: { period: DashboardPeriod }) {
             );
           }
           const amount = data.totals[key];
-          const body = (
-            <>
-              <span className="flex items-center gap-1.5 text-sm font-bold">
-                <Icon aria-hidden className="size-4" />
-                {label}
-              </span>
-              <span
-                className={cn(
-                  "truncate font-heading text-lg font-extrabold tabular-nums text-foreground sm:text-2xl",
-                  key === "net" && !hidden && amount < 0 && "text-expense",
-                )}
-                title={hidden ? undefined : formatIDR(amount)}
-              >
-                {money(amount)}
-              </span>
-              <Change metric={key} summary={data} />
-            </>
+          const cardContent = (
+            <SummaryCardContent
+              icon={Icon}
+              label={label}
+              amount={amount}
+              metric={key}
+              summary={data}
+              hidden={hidden}
+              money={money}
+            />
           );
           return (
             <li key={key} className="min-w-0">
               {key === "net" ? (
-                <div className={cn(CARD_CLASS, tile)}>{body}</div>
+                <div className={cn(CARD_CLASS, tile)}>{cardContent}</div>
               ) : (
                 <Link
                   href={`/transactions?${filtersToUrl({ period, type: key })}`}
@@ -140,7 +133,7 @@ export function SummaryCards({ period }: { period: DashboardPeriod }) {
                     "transition-[filter,transform] hover:brightness-[0.97] motion-safe:active:scale-[0.98]",
                   )}
                 >
-                  {body}
+                  {cardContent}
                 </Link>
               )}
             </li>
@@ -155,5 +148,42 @@ export function SummaryCards({ period }: { period: DashboardPeriod }) {
         <Skeleton className="h-5 w-40" />
       )}
     </section>
+  );
+}
+
+function SummaryCardContent({
+  icon: Icon,
+  label,
+  amount,
+  metric,
+  summary,
+  hidden,
+  money,
+}: {
+  icon: LucideIcon;
+  label: string;
+  amount: number;
+  metric: keyof DashboardTotals;
+  summary: DashboardSummary;
+  hidden: boolean;
+  money: (amount: number) => string;
+}) {
+  return (
+    <>
+      <span className="flex items-center gap-1.5 text-sm font-bold">
+        <Icon aria-hidden className="size-4" />
+        {label}
+      </span>
+      <span
+        className={cn(
+          "truncate font-heading text-lg font-extrabold tabular-nums text-foreground sm:text-2xl",
+          metric === "net" && !hidden && amount < 0 && "text-expense",
+        )}
+        title={hidden ? undefined : formatIDR(amount)}
+      >
+        {money(amount)}
+      </span>
+      <Change metric={metric} summary={summary} />
+    </>
   );
 }

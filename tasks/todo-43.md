@@ -2,7 +2,7 @@
 
 Plan: [plan-43.md](plan-43.md) · Spec: [SPEC-transaction-date-range.md](../SPEC-transaction-date-range.md)
 
-Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typecheck && pnpm test`; task UI juga `pnpm build` dan cek manual 360×800 + 1024. Tidak ada commit yang dibuat dalam fase perencanaan ini.
+Status fase: implementasi T153–T155 selesai dan sudah di-commit. Cek manual UI tetap tertunda.
 
 ---
 
@@ -15,7 +15,7 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 - [x] URL tanpa `dateMode=range` menghasilkan filter periode lama seperti sebelumnya.
 - [x] Mode range dapat memuat `from`, `to`, atau keduanya; URL round-trip mempertahankan `period` dan filter lainnya.
 - [x] Batas valid yang dikirim ke API/SWR bersifat inklusif dan urutan params stabil; `filtersToSearchParams` tidak mengubah kontrak API.
-- [x] Range dengan tanggal invalid, di luar batas domain, atau `from > to` tidak menghasilkan batas aktif yang salah; parsing/representasi error sesuai delta spec.
+- [ ] Range dengan tanggal invalid, di luar batas domain, atau `from > to` tidak menghasilkan batas aktif yang salah; UI harus menampilkan validasi yang dapat diperbaiki. Parser membuang batas invalid saat ini, tetapi URL invalid belum memberi pesan validasi.
 - [x] Fungsi count/reset/normalize/export filename/exportHref mempertahankan filter range dengan perilaku yang konsisten.
 
 **Verification:**
@@ -47,7 +47,7 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 **Acceptance criteria:**
 
 - [x] Tanpa parameter range, tampilan/default periode siklus tidak berubah.
-- [x] Pengguna dapat membuka mode range, mengatur kedua tanggal atau rentang parsial, dan melihat validasi bila tanggal tidak valid/terbalik.
+- [ ] Pengguna dapat membuka mode range, mengatur kedua tanggal atau rentang parsial, dan melihat validasi termasuk saat URL bersama berisi tanggal invalid/terbalik. Input interaktif memvalidasi urutan; URL invalid belum ditampilkan sebagai error.
 - [x] Mode/tanggal pulih dari URL setelah reload; kembali ke mode periode mempertahankan periode terakhir serta filter lain.
 - [x] Kontrol range sekunder, berlabel, aksesibel, dan layak di 360 px; input tanggal native 16 px serta target interaktif ≥44 px.
 
@@ -100,6 +100,6 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 
 ### Checkpoint: Selesai
 
-- [x] Semua acceptance criteria SPEC-transaction-date-range.md terpenuhi.
+- [ ] Semua acceptance criteria SPEC-transaction-date-range.md terpenuhi setelah validasi URL invalid dan cek manual selesai.
 - [x] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` lulus.
 - [ ] Cek manual 360×800 dan 1024 serta review akhir dengan Yogi.

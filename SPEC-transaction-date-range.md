@@ -1,6 +1,6 @@
 # Spec Delta: Rentang Tanggal Bebas untuk Transaksi
 
-Status: aprroved  
+Status: approved  
 Berlaku pada: [SPEC-transactions.md](SPEC-transactions.md)  
 Ide awal: [docs/ideas/filter-rentang-tanggal-transaksi.md](docs/ideas/filter-rentang-tanggal-transaksi.md)
 
@@ -49,7 +49,7 @@ Mewarisi seluruh batasan dari [SPEC-transactions.md](SPEC-transactions.md) dan a
 
 ## Inherited Project Context
 
-- **Stack:** Next.js 16.4.4 App Router, React 19.3, TypeScript strict, Tailwind v4, SWR, Zod v4, Drizzle 1.0.0-rc.4; versi dan batas lain diwarisi dari `AGENTS.md` dan spesifikasi modul.
+- **Stack:** Next.js 16.5.3 App Router, React 19.3, TypeScript strict, Tailwind v4, SWR, Zod v4, Drizzle 1.0.0-rc.4; versi dan batas lain diwarisi dari `AGENTS.md` dan spesifikasi modul.
 - **Commands:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; gunakan `pnpm`.
 - **Project structure:** UI transaksi di `components/transactions/`; URL/filter dan domain di `lib/`; data fetching di `hooks/`; API di `app/api/transactions/`; pengujian di `tests/`. Detail file akan dikonfirmasi pada tahap plan.
 - **Code style:** TypeScript strict, file kebab-case, komponen PascalCase, hook `useX`, Prettier sebagai formatter; komentar hanya untuk alasan yang tidak tampak dari kode. API mutations tetap melalui route handlers, tidak memakai server actions.

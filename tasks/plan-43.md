@@ -26,23 +26,28 @@ T153 Filter domain + URL contract + unit tests
 
 ## Task list
 
-### Phase 1: Kontrak filter
+### Phase 1: Kontrak filter — selesai (T153)
 - T153 memperluas model filter, parser, serializer URL/API, serta unit tests. Harus menjaga URL lama dan periode siklus.
 
 ### Checkpoint: Kontrak filter
 - Tes unit filter lulus; format URL lama dan baru terkarakterisasi sebelum UI dihubungkan.
 
-### Phase 2: Alur UI
+### Phase 2: Alur UI — selesai (T154)
 - T154 menambahkan kontrol sekunder **Rentang tanggal**, input tanggal native, validasi, dan transisi mode di halaman transaksi.
 
 ### Checkpoint: UI terhubung
 - Uji manual mode periode/range, URL reload/share, batas parsial, kembali ke periode, dan lebar 360 px.
 
-### Phase 3: Propagasi dan regresi
+### Phase 3: Propagasi dan regresi — selesai (T155)
 - T155 membuktikan filter range yang sama mencapai list, totals, export, filter lain, dan reset paginasi; jalankan verifikasi repo.
 
 ### Checkpoint: Selesai
-- Tes relevan, lint, typecheck, build lulus; review acceptance criteria terhadap spec.
+- Tes relevan, lint, typecheck, dan build lulus; cek manual viewport dan alur transaksi masih tertunda di [todo-43.md](todo-43.md).
+
+## Follow-up sebelum menutup fase
+
+- Tampilkan validasi untuk URL range yang berisi tanggal invalid atau terbalik tanpa mengirim batas tersebut ke API.
+- Verifikasi manual pada 360×800 dan 1024: mode periode/range, reload URL, kembali ke periode, `/expenses`, ekspor CSV, dan pagination.
 
 ## Risiko dan mitigasi
 

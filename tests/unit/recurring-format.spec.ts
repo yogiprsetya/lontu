@@ -13,15 +13,15 @@ const hidden = (amount: number) => displayAmount(amount, true);
 
 describe("formatSchedule", () => {
   it("shows the amount and the anchor day", () => {
-    expect(formatSchedule(186_000, 25)).toBe("Rp186.000 · tiap tanggal 25");
+    expect(formatSchedule("Rp186.000", 25)).toBe("Rp186.000 · tiap tanggal 25");
   });
 
   it("hides the amount when asked", () => {
-    expect(formatSchedule(186_000, 25, hidden)).toBe("Rp••••• · tiap tanggal 25");
+    expect(formatSchedule(hidden(186_000), 25)).toBe("Rp••••• · tiap tanggal 25");
   });
 
   it("formats the amount with the given formatter", () => {
-    expect(formatSchedule(186_000, 25, abbreviateIDR)).toBe("186 rb · tiap tanggal 25");
+    expect(formatSchedule(abbreviateIDR(186_000), 25)).toBe("186 rb · tiap tanggal 25");
   });
 });
 

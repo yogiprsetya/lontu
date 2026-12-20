@@ -41,7 +41,7 @@ export function RuleRow({ rule, accountLabel, today, onEdit, children }: Props) 
             rule.toAccountId ? "wrap-anywhere" : "truncate",
           )}
         >
-          {formatSchedule(rule.amount, rule.dayOfMonth, money)} · {accountLabel}
+          {formatSchedule(money(rule.amount), rule.dayOfMonth)} · {accountLabel}
         </span>
         <span className={cn("text-sm", status.tone)}>{status.text}</span>
       </span>

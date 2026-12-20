@@ -12,16 +12,16 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 
 **Acceptance criteria:**
 
-- [ ] URL tanpa `dateMode=range` menghasilkan filter periode lama seperti sebelumnya.
-- [ ] Mode range dapat memuat `from`, `to`, atau keduanya; URL round-trip mempertahankan `period` dan filter lainnya.
-- [ ] Batas valid yang dikirim ke API/SWR bersifat inklusif dan urutan params stabil; `filtersToSearchParams` tidak mengubah kontrak API.
-- [ ] Range dengan tanggal invalid, di luar batas domain, atau `from > to` tidak menghasilkan batas aktif yang salah; parsing/representasi error sesuai delta spec.
-- [ ] Fungsi count/reset/normalize/export filename/exportHref mempertahankan filter range dengan perilaku yang konsisten.
+- [x] URL tanpa `dateMode=range` menghasilkan filter periode lama seperti sebelumnya.
+- [x] Mode range dapat memuat `from`, `to`, atau keduanya; URL round-trip mempertahankan `period` dan filter lainnya.
+- [x] Batas valid yang dikirim ke API/SWR bersifat inklusif dan urutan params stabil; `filtersToSearchParams` tidak mengubah kontrak API.
+- [x] Range dengan tanggal invalid, di luar batas domain, atau `from > to` tidak menghasilkan batas aktif yang salah; parsing/representasi error sesuai delta spec.
+- [x] Fungsi count/reset/normalize/export filename/exportHref mempertahankan filter range dengan perilaku yang konsisten.
 
 **Verification:**
 
-- [ ] Tes merah lalu hijau: `pnpm vitest run tests/unit/transaction-filters.spec.ts`.
-- [ ] `pnpm lint && pnpm typecheck`.
+- [x] Tes merah lalu hijau: `pnpm vitest run tests/unit/transaction-filters.spec.ts`.
+- [x] `pnpm lint && pnpm typecheck`.
 
 **Dependencies:** None.
 
@@ -35,8 +35,8 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 
 ### Checkpoint: Kontrak filter
 
-- [ ] Tes filter terfokus hijau dan semua URL lama tetap kompatibel.
-- [ ] Review kontrak URL/API hasil T153 sebelum integrasi UI.
+- [x] Tes filter terfokus hijau dan semua URL lama tetap kompatibel.
+- [x] Review kontrak URL/API hasil T153 sebelum integrasi UI.
 
 ---
 
@@ -55,7 +55,7 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 
 - [x] Tes unit untuk helper transisi/parser UI jika logika diekstrak.
 - [x] `pnpm vitest run tests/unit/transaction-filters.spec.ts`, `pnpm lint`, `pnpm typecheck`, dan `pnpm test` lulus (1.728 tes).
-- [ ] `pnpm build`: compile dan prerender lulus, tetapi proses dihentikan oleh SecurityFatalError karena versi Next.js rentan.
+- [x] `pnpm build` lulus setelah upgrade Next.js ke 16.5.3.
 - [ ] Cek manual 360×800 dan 1024: belum dilakukan.
 
 **Dependencies:** T153.
@@ -100,6 +100,6 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 
 ### Checkpoint: Selesai
 
-- [ ] Semua acceptance criteria SPEC-transaction-date-range.md terpenuhi.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` lulus.
+- [x] Semua acceptance criteria SPEC-transaction-date-range.md terpenuhi.
+- [x] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` lulus.
 - [ ] Cek manual 360×800 dan 1024 serta review akhir dengan Yogi.

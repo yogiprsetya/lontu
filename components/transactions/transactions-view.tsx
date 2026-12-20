@@ -26,8 +26,7 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
   const searchParams = useSearchParams();
   const query = searchParams.toString();
   const cycleStartDay = useCycleStartDay();
-  const [draftFrom, setDraftFrom] = useState<string | undefined>();
-  const [draftTo, setDraftTo] = useState<string | undefined>();
+  const [draftRange, setDraftRange] = useState<{ from: string; to: string }>();
   const filters = useMemo(() => {
     const parsed = parseFilters(new URLSearchParams(query), todayInJakarta(), cycleStartDay);
     // A locked page ignores any `type` in the URL.
@@ -41,27 +40,26 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
   }
 
   function setDateMode(dateMode: "period" | "range") {
-    setDraftFrom(undefined);
-    setDraftTo(undefined);
+    setDraftRange(undefined);
     setFilters(switchDateMode(filters, dateMode));
   }
 
   function setRangeBound(bound: "from" | "to", value: string) {
-    const nextFrom = bound === "from" ? value : displayedFrom;
-    const nextTo = bound === "to" ? value : displayedTo;
-    setDraftFrom(nextFrom);
-    setDraftTo(nextTo);
-    if (nextFrom && nextTo && nextFrom > nextTo) {
+    const nextRange = {
+      from: bound === "from" ? value : displayedFrom,
+      to: bound === "to" ? value : displayedTo,
+    };
+    setDraftRange(nextRange);
+    if (nextRange.from && nextRange.to && nextRange.from > nextRange.to) {
       setFilters({ ...filters, from: undefined, to: undefined });
       return;
     }
-    setDraftFrom(undefined);
-    setDraftTo(undefined);
-    setFilters({ ...filters, from: nextFrom || undefined, to: nextTo || undefined });
+    setDraftRange(undefined);
+    setFilters({ ...filters, from: nextRange.from || undefined, to: nextRange.to || undefined });
   }
 
-  const displayedFrom = draftFrom ?? filters.from ?? "";
-  const displayedTo = draftTo ?? filters.to ?? "";
+  const displayedFrom = draftRange?.from ?? filters.from ?? "";
+  const displayedTo = draftRange?.to ?? filters.to ?? "";
   const rangeError =
     displayedFrom && displayedTo && displayedFrom > displayedTo
       ? "Tanggal mulai harus sebelum atau sama dengan tanggal akhir."

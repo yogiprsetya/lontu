@@ -25,6 +25,15 @@ export type ListFilters = {
   categoryId?: string;
 };
 
+export function switchDateMode(filters: ListFilters, dateMode: DateMode): ListFilters {
+  if (dateMode === "range") return { ...filters, dateMode };
+  const periodFilters = { ...filters };
+  delete periodFilters.dateMode;
+  delete periodFilters.from;
+  delete periodFilters.to;
+  return periodFilters;
+}
+
 function validUuid(value: string | null) {
   return value !== null && z.uuid().safeParse(value).success ? value : undefined;
 }

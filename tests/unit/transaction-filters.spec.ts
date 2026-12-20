@@ -5,6 +5,7 @@ import {
   exportFilename,
   exportHref,
   filtersToUrl,
+  switchDateMode,
   normalizeFilters,
   parseFilters,
   resetFilters,
@@ -132,6 +133,28 @@ describe("filtersToUrl and round trip", () => {
       accountId: ACCOUNT,
     } as const;
     expect(parse(filtersToUrl(filters))).toEqual(filters);
+  });
+
+  it("switches into range mode without changing the retained period or other filters", () => {
+    expect(
+      switchDateMode({ period: "2025", type: "expense", accountId: ACCOUNT }, "range"),
+    ).toEqual({ period: "2025", dateMode: "range", type: "expense", accountId: ACCOUNT });
+  });
+
+  it("switches back to period mode and removes only range values", () => {
+    expect(
+      switchDateMode(
+        {
+          period: "2025",
+          dateMode: "range",
+          from: "2025-03-01",
+          to: "2025-04-15",
+          type: "expense",
+          accountId: ACCOUNT,
+        },
+        "period",
+      ),
+    ).toEqual({ period: "2025", type: "expense", accountId: ACCOUNT });
   });
 });
 

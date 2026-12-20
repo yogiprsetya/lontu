@@ -9,18 +9,41 @@ import {
   type Period,
 } from "@/lib/period";
 import { CATEGORY_KIND_FOR, type CategoryKind } from "@/lib/schemas/category";
+import { MIN_TRANSACTION_DATE } from "@/lib/schemas/transaction";
 import { LIST_TRANSACTION_TYPES, type ListTransactionType } from "@/lib/schemas/transaction";
 import { isSystemTransactionType } from "@/lib/transaction-types";
 
+export type DateMode = "period" | "range";
+
 export type ListFilters = {
   period: Period;
+  dateMode?: DateMode;
+  from?: string;
+  to?: string;
   type?: ListTransactionType;
   accountId?: string;
   categoryId?: string;
 };
 
+export function switchDateMode(filters: ListFilters, dateMode: DateMode): ListFilters {
+  if (dateMode === "range") return { ...filters, dateMode };
+  const periodFilters = { ...filters };
+  delete periodFilters.dateMode;
+  delete periodFilters.from;
+  delete periodFilters.to;
+  return periodFilters;
+}
+
 function validUuid(value: string | null) {
   return value !== null && z.uuid().safeParse(value).success ? value : undefined;
+}
+
+function validDate(value: string | null, today: string) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value)
+    return undefined;
+  return value >= MIN_TRANSACTION_DATE && value <= today ? value : undefined;
 }
 
 export function parseFilters(
@@ -29,6 +52,13 @@ export function parseFilters(
   cycleStartDay = DEFAULT_CYCLE_START_DAY,
 ): ListFilters {
   const type = params.get("type");
+  const dateMode = params.get("dateMode") === "range" ? "range" : undefined;
+  let from = dateMode ? validDate(params.get("from"), today) : undefined;
+  let to = dateMode ? validDate(params.get("to"), today) : undefined;
+  if (from && to && from > to) {
+    from = undefined;
+    to = undefined;
+  }
   const currentPeriod = periodOfDate(today, cycleStartDay);
   const filters: ListFilters = {
     period: parsePeriod(params.get("period"), {
@@ -38,6 +68,9 @@ export function parseFilters(
       fallback: currentPeriod,
     }),
   };
+  if (dateMode) filters.dateMode = dateMode;
+  if (from) filters.from = from;
+  if (to) filters.to = to;
   if (type && (LIST_TRANSACTION_TYPES as readonly string[]).includes(type))
     filters.type = type as ListTransactionType;
   const accountId = validUuid(params.get("accountId"));
@@ -49,10 +82,11 @@ export function parseFilters(
 
 /** Query for the API and the SWR key. Fixed param order so equal filters give equal keys. */
 export function filtersToSearchParams(
-  { period, type, accountId, categoryId }: ListFilters,
+  { period, dateMode, from: rangeFrom, to: rangeTo, type, accountId, categoryId }: ListFilters,
   cycleStartDay = DEFAULT_CYCLE_START_DAY,
 ) {
-  const { from, to } = cycleRange(period, cycleStartDay);
+  const { from, to } =
+    dateMode === "range" ? { from: rangeFrom, to: rangeTo } : cycleRange(period, cycleStartDay);
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({ type, accountId, categoryId, from, to })) {
     if (value) params.set(key, value);
@@ -61,21 +95,40 @@ export function filtersToSearchParams(
 }
 
 /** Query string for the `/transactions` page URL itself. */
-export function filtersToUrl({ period, type, accountId, categoryId }: ListFilters) {
+export function filtersToUrl({
+  period,
+  dateMode,
+  from,
+  to,
+  type,
+  accountId,
+  categoryId,
+}: ListFilters) {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries({ period, type, accountId, categoryId })) {
+  const values =
+    dateMode === "range"
+      ? { period, dateMode, from, to, type, accountId, categoryId }
+      : { period, type, accountId, categoryId };
+  for (const [key, value] of Object.entries(values)) {
     if (value) params.set(key, value);
   }
   return params.toString();
 }
 
 /** Badge number: the period is always set, so it does not count. */
-export function countActiveFilters({ type, accountId, categoryId }: ListFilters) {
-  return [type, accountId, categoryId].filter(Boolean).length;
+export function countActiveFilters({
+  dateMode,
+  from,
+  to,
+  type,
+  accountId,
+  categoryId,
+}: ListFilters) {
+  return [dateMode === "range" && (from || to), type, accountId, categoryId].filter(Boolean).length;
 }
 
-export function resetFilters({ period }: ListFilters): ListFilters {
-  return { period };
+export function resetFilters({ period, dateMode, from, to }: ListFilters): ListFilters {
+  return dateMode === "range" ? { period, dateMode, from, to } : { period };
 }
 
 /**

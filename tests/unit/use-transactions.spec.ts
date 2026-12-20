@@ -71,6 +71,20 @@ describe("transactionsPageKey with filters", () => {
       transactionsPageKey(0, null, filters),
     );
   });
+
+  it("starts a changed range at the first page without carrying the old cursor", () => {
+    const range = {
+      period: "2025",
+      dateMode: "range",
+      from: "2025-03-01",
+      to: "2025-04-15",
+      type: "expense",
+    } as const;
+    expect(transactionsPageKey(0, null, range)).toBe(
+      "/api/transactions?type=expense&from=2025-03-01&to=2025-04-15",
+    );
+    expect(transactionsPageKey(0, null, { ...range, from: "2025-03-02" })).not.toContain("cursor=");
+  });
 });
 
 describe("transactionsTotalsKey", () => {
@@ -84,6 +98,24 @@ describe("transactionsTotalsKey", () => {
     const listKey = transactionsPageKey(0, null, filters)!;
     expect(transactionsTotalsKey(filters)).toBe(
       listKey.replace("/api/transactions", "/api/transactions/totals"),
+    );
+  });
+
+  it("uses exactly the same range and other filters as the list", () => {
+    const filters = {
+      period: "2025",
+      dateMode: "range",
+      from: "2025-03-01",
+      to: "2025-04-15",
+      type: "expense",
+      accountId: "0b0e5f7e-4f0a-4c53-9a4e-2f6d1c9f8a11",
+      categoryId: "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+    } as const;
+    expect(transactionsTotalsKey(filters)).toBe(
+      transactionsPageKey(0, null, filters)!.replace(
+        "/api/transactions?",
+        "/api/transactions/totals?",
+      ),
     );
   });
 

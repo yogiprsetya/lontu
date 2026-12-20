@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   isInfiniteTransactionsKey,
+  dailyTransactionTotalsKey,
   transactionsPageKey,
   transactionsTotalsKey,
 } from "@/hooks/use-transactions";
@@ -125,6 +126,35 @@ describe("transactionsTotalsKey", () => {
 
   it("is matched by isTransactionsKey so mutations refresh it", () => {
     expect(isTransactionsKey(transactionsTotalsKey(filters))).toBe(true);
+  });
+});
+
+describe("dailyTransactionTotalsKey", () => {
+  it("keeps active filters and replaces the range with the selected date", () => {
+    expect(
+      dailyTransactionTotalsKey(
+        {
+          period: "2026-10",
+          dateMode: "range",
+          from: "2026-10-01",
+          to: "2026-10-31",
+          type: "expense",
+          accountId: "0b0e5f7e-4f0a-4c53-9a4e-2f6d1c9f8a11",
+          categoryId: "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+        },
+        "2026-10-15",
+      ),
+    ).toBe(
+      "/api/transactions/totals?type=expense&accountId=0b0e5f7e-4f0a-4c53-9a4e-2f6d1c9f8a11&categoryId=7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f&from=2026-10-15&to=2026-10-15",
+    );
+  });
+
+  it("is stable and has no cursor or limit", () => {
+    const filters = { period: "all", type: "income" } as const;
+    const first = dailyTransactionTotalsKey(filters, "2026-10-15");
+    expect(first).toBe(dailyTransactionTotalsKey(filters, "2026-10-15"));
+    expect(first).toBe("/api/transactions/totals?type=income&from=2026-10-15&to=2026-10-15");
+    expect(first).not.toMatch(/cursor|limit/);
   });
 });
 

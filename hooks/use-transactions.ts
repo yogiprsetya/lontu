@@ -62,6 +62,25 @@ export function transactionsTotalsKey(
   });
 }
 
+export function dailyTransactionTotalsKey(
+  filters: ListFilters,
+  date: string,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
+  const params = filtersToSearchParams(filters, cycleStartDay);
+  params.set("from", date);
+  params.set("to", date);
+  return apiKey("transactions", { path: "totals", query: params });
+}
+
+export function useDailyTransactionTotals(
+  filters: ListFilters,
+  date: string,
+  cycleStartDay = DEFAULT_CYCLE_START_DAY,
+) {
+  return useSWR<TransactionTotals>(dailyTransactionTotalsKey(filters, date, cycleStartDay));
+}
+
 export function useTransactionTotals(
   filters: ListFilters,
   cycleStartDay = DEFAULT_CYCLE_START_DAY,

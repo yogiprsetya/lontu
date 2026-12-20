@@ -11,13 +11,14 @@ import { useAccounts } from "@/hooks/use-accounts";
 import { useAmountFormat } from "@/hooks/use-amount-format";
 import { useCategories } from "@/hooks/use-categories";
 import { useCycleStartDay } from "@/hooks/use-profile";
-import { useTransactions } from "@/hooks/use-transactions";
+import { useDailyTransactionTotals, useTransactions } from "@/hooks/use-transactions";
 import { todayInJakarta } from "@/lib/date";
 import type { Transaction } from "@/lib/schemas/transaction";
 import {
   AMOUNT_TONE_CLASS,
   amountTone,
   formatDateHeading,
+  formatDailyTotals,
   formatSignedAmount,
   groupByDate,
   nameMap,
@@ -61,6 +62,45 @@ function ListSkeleton() {
         <Skeleton key={i} className="h-16 w-full" />
       ))}
     </div>
+  );
+}
+
+function DayHeading({
+  date,
+  today,
+  filters,
+  cycleStartDay,
+}: {
+  date: string;
+  today: string;
+  filters: ListFilters;
+  cycleStartDay: number;
+}) {
+  const totals = useDailyTransactionTotals(filters, date, cycleStartDay);
+  const money = useAmountFormat();
+  const values = totals.data ?? { income: 0, expense: 0, saving: 0 };
+  const income = money(
+    values.income,
+    (amount) => formatDailyTotals({ income: amount, expense: 0, saving: 0 }).income,
+  );
+  const expense = money(
+    values.expense,
+    (amount) => formatDailyTotals({ income: 0, expense: amount, saving: 0 }).expense,
+  );
+
+  return (
+    <h2
+      id={`day-${date}`}
+      className="mb-2 flex items-center justify-between gap-2 px-1 text-xs font-bold text-muted-foreground"
+    >
+      <span className="min-w-0 truncate tracking-[0.14em] uppercase">
+        {formatDateHeading(date, today)}
+      </span>
+      <span className="flex shrink-0 items-center gap-2 tabular-nums" aria-label="Ringkasan harian">
+        <span className="text-income">{income}</span>
+        <span className="text-expense">{expense}</span>
+      </span>
+    </h2>
   );
 }
 
@@ -112,12 +152,12 @@ function SavedTransactions({ filters }: { filters: ListFilters }) {
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
         <section key={group.date} aria-labelledby={`day-${group.date}`}>
-          <h2
-            id={`day-${group.date}`}
-            className="mb-2 px-1 text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase"
-          >
-            {formatDateHeading(group.date, today)}
-          </h2>
+          <DayHeading
+            date={group.date}
+            today={today}
+            filters={filters}
+            cycleStartDay={cycleStartDay}
+          />
           <ul className="surface divide-y px-4">
             {group.items.map((t) => (
               <Row key={t.id} t={t} accounts={accountNames} categories={categoryNames} />

@@ -1,7 +1,11 @@
 import { archiveLabel } from "@/lib/archived";
 import { formatIDR } from "@/lib/money";
 import { addDays } from "@/lib/period";
-import type { ListTransactionType, Transaction } from "@/lib/schemas/transaction";
+import type {
+  ListTransactionType,
+  Transaction,
+  TransactionTotals,
+} from "@/lib/schemas/transaction";
 import { isSystemTransactionType, transactionTypeLabel } from "@/lib/transaction-types";
 
 // Dates are plain YYYY-MM-DD strings; reading them as UTC keeps the calendar day fixed in any local zone.
@@ -47,6 +51,13 @@ export function formatSignedAmount(type: ListTransactionType, amount: number) {
   if (type === "transfer") return formatIDR(amount);
   const negative = isSystemTransactionType(type) ? amount < 0 : type !== "income";
   return `${negative ? "-" : "+"}${formatIDR(Math.abs(amount))}`;
+}
+
+export function formatDailyTotals(totals: TransactionTotals) {
+  return {
+    income: `+${formatIDR(totals.income)}`,
+    expense: `-${formatIDR(totals.expense)}`,
+  };
 }
 
 export function groupByDate<T extends { date: string }>(items: T[]) {

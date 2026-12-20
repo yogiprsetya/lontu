@@ -88,7 +88,6 @@ function Change({ metric, summary }: { metric: keyof DashboardTotals; summary: D
 }
 
 export function SummaryCards({ period }: { period: DashboardPeriod }) {
-  const money = useAmountFormat();
   const hidden = useAmountsHidden();
   const { data, error, mutate } = useDashboard(period);
 
@@ -117,7 +116,6 @@ export function SummaryCards({ period }: { period: DashboardPeriod }) {
               metric={key}
               summary={data}
               hidden={hidden}
-              money={money}
             />
           );
           return (
@@ -158,7 +156,6 @@ function SummaryCardContent({
   metric,
   summary,
   hidden,
-  money,
 }: {
   icon: LucideIcon;
   label: string;
@@ -166,8 +163,9 @@ function SummaryCardContent({
   metric: keyof DashboardTotals;
   summary: DashboardSummary;
   hidden: boolean;
-  money: (amount: number) => string;
 }) {
+  const money = useAmountFormat();
+
   return (
     <>
       <span className="flex items-center gap-1.5 text-sm font-bold">

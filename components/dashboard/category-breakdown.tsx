@@ -64,12 +64,14 @@ export function CategoryBreakdown({ period }: { period: DashboardPeriod }) {
     content = (
       <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[12rem_1fr] sm:items-center">
         <CategoryDonutChart slices={slices} centerLabel={money(data.totals.expense)} />
+
         <ul
           className="min-w-0 divide-y"
           aria-label={`Pengeluaran per kategori, total ${money(data.totals.expense)}`}
         >
           {slices.map((slice) => {
-            const rowContent = <CategoryBreakdownRow slice={slice} money={money} />;
+            const rowContent = <CategoryBreakdownRow slice={slice} amount={money(slice.amount)} />;
+
             return (
               <li key={slice.key}>
                 {slice.categoryId ? (
@@ -105,10 +107,10 @@ export function CategoryBreakdown({ period }: { period: DashboardPeriod }) {
 
 function CategoryBreakdownRow({
   slice,
-  money,
+  amount,
 }: {
   slice: { color: string; name: string; amount: number; percent: number };
-  money: (amount: number) => string;
+  amount: string;
 }) {
   return (
     <>
@@ -118,7 +120,7 @@ function CategoryBreakdownRow({
         style={{ background: slice.color }}
       />
       <span className="min-w-0 flex-1 truncate">{slice.name}</span>
-      <span className="shrink-0 text-sm tabular-nums">{money(slice.amount)}</span>
+      <span className="shrink-0 text-sm tabular-nums">{amount}</span>
       <span className="w-10 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
         {slice.percent}%
       </span>

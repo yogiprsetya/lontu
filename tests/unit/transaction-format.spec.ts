@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   amountTone,
   formatDateHeading,
+  formatDailyTotals,
   formatSignedAmount,
   groupByDate,
   titleOf,
@@ -34,6 +35,19 @@ describe("formatSignedAmount", () => {
     ["adjustment", -5_000, "-Rp5.000"],
   ] as const)("%s %i → %s", (type, amount, text) => {
     expect(formatSignedAmount(type, amount)).toBe(text);
+  });
+});
+
+describe("formatDailyTotals", () => {
+  it("formats income and expense totals with consistent signs, including zero", () => {
+    expect(formatDailyTotals({ income: 25_000, expense: 8_500, saving: 0 })).toEqual({
+      income: "+Rp25.000",
+      expense: "-Rp8.500",
+    });
+    expect(formatDailyTotals({ income: 0, expense: 0, saving: 0 })).toEqual({
+      income: "+Rp0",
+      expense: "-Rp0",
+    });
   });
 });
 

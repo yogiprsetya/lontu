@@ -31,12 +31,8 @@ export function formatShortDate(date: string, today: string) {
 }
 
 /** `money` is the screen's amount formatter (`useAmountFormat`), so hidden amounts stay hidden. */
-export function formatSchedule(
-  amount: number,
-  dayOfMonth: number,
-  money: (amount: number) => string = formatIDR,
-) {
-  return `${money(amount)} · tiap tanggal ${dayOfMonth}`;
+export function formatSchedule(amount: string, dayOfMonth: number) {
+  return `${amount} · tiap tanggal ${dayOfMonth}`;
 }
 
 /** A deposit also names where the money goes, worded like a transfer in the transaction list. */

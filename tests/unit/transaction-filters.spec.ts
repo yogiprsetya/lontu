@@ -288,6 +288,22 @@ describe("exportHref", () => {
   it("has no query for all-time without filters", () => {
     expect(exportHref({ period: "all" })).toBe("/api/transactions/export");
   });
+
+  it("exports the same range and combined filters without pagination params", () => {
+    expect(
+      exportHref({
+        period: "2025",
+        dateMode: "range",
+        from: "2025-03-01",
+        to: "2025-04-15",
+        type: "expense",
+        accountId: ACCOUNT,
+        categoryId: CATEGORY,
+      }),
+    ).toBe(
+      `/api/transactions/export?type=expense&accountId=${ACCOUNT}&categoryId=${CATEGORY}&from=2025-03-01&to=2025-04-15`,
+    );
+  });
 });
 
 describe("period lower bound", () => {

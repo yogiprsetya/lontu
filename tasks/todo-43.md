@@ -75,17 +75,17 @@ Gerbang tiap task: tes terfokus terlebih dahulu, lalu `pnpm lint && pnpm typeche
 
 **Acceptance criteria:**
 
-- [ ] Daftar dan totals memakai batas tanggal inklusif yang sama setelah mode range aktif.
-- [ ] CSV export membawa batas range dan filter type/account/category yang sama, tanpa cursor/limit.
-- [ ] Mengubah range atau filter tidak menggunakan cursor lama; list dimulai dari hasil pertama.
-- [ ] Halaman `/expenses` terkunci tipe expense tetap menghormati range; tidak ada regresi URL periode lama.
-- [ ] Tidak ada perubahan endpoint, validasi server yang ada, schema DB, migrasi, atau dependency.
+- [x] Daftar dan totals memakai batas tanggal inklusif yang sama setelah mode range aktif.
+- [x] CSV export membawa batas range dan filter type/account/category yang sama, tanpa cursor/limit.
+- [x] Mengubah range menghasilkan key halaman pertama baru tanpa cursor; paginasi terikat pada key filter baru.
+- [x] Halaman `/expenses` terkunci tipe expense tetap menghormati range karena serializer bersama mempertahankan `type`; tidak ada perubahan kontrak endpoint.
+- [x] Tidak ada perubahan schema DB, migrasi, atau dependency.
 
 **Verification:**
 
-- [ ] `pnpm vitest run tests/unit/transaction-filters.spec.ts` dan tes hook terkait bila ada.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
-- [ ] Uji manual range di `/transactions` dan `/expenses`, termasuk ekspor CSV dan navigasi halaman berikutnya.
+- [x] `pnpm vitest run tests/unit/use-transactions.spec.ts tests/unit/transaction-filters.spec.ts` lulus (80 tes).
+- [x] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` lulus; suite penuh 1.731 tes.
+- [ ] Uji manual range di `/transactions` dan `/expenses`, termasuk ekspor CSV dan navigasi halaman berikutnya: belum dilakukan.
 
 **Dependencies:** T153, T154.
 

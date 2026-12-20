@@ -7,6 +7,10 @@ const idrFormatter = new Intl.NumberFormat("id-ID", {
 const groupFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
 const decimalFormatter = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+const millionFormatter = new Intl.NumberFormat("id-ID", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 const units = [
   { value: 1e12, label: "T" },
@@ -48,6 +52,8 @@ export function abbreviateIDR(amount: number): string {
   const unit = units.find((u) => abs >= u.value);
   if (!unit) return sign + groupFormatter.format(abs);
   // Truncate so 999.999 reads "999,9 rb" instead of rounding up to "1.000 rb".
-  const scaled = Math.floor((abs / unit.value) * 10) / 10;
-  return `${sign}${decimalFormatter.format(scaled)} ${unit.label}`;
+  const precision = unit.value >= 1e6 ? 100 : 10;
+  const scaled = Math.floor((abs / unit.value) * precision) / precision;
+  const formatter = unit.label === "jt" ? millionFormatter : decimalFormatter;
+  return `${sign}${formatter.format(scaled)} ${unit.label}`;
 }

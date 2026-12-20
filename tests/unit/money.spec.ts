@@ -79,8 +79,9 @@ describe("abbreviateIDR", () => {
   });
 
   it("uses jt from one million", () => {
-    expect(abbreviateIDR(1_000_000)).toBe("1 jt");
-    expect(abbreviateIDR(1_200_000)).toBe("1,2 jt");
+    expect(abbreviateIDR(1_000_000)).toBe("1,00 jt");
+    expect(abbreviateIDR(1_200_000)).toBe("1,20 jt");
+    expect(abbreviateIDR(2_600_000)).toBe("2,60 jt");
   });
 
   it("uses M from one billion", () => {
@@ -92,7 +93,7 @@ describe("abbreviateIDR", () => {
   });
 
   it("keeps the sign for negative amounts", () => {
-    expect(abbreviateIDR(-1_200_000)).toBe("-1,2 jt");
+    expect(abbreviateIDR(-1_200_000)).toBe("-1,20 jt");
   });
 });
 

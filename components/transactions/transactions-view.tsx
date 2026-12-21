@@ -78,7 +78,10 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
             </p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="flex min-w-0 flex-col gap-1 text-base font-semibold">
+            <label
+              htmlFor="transaction-range-from"
+              className="flex min-w-0 flex-col gap-1 text-base font-semibold"
+            >
               Tanggal mulai
               <DateField
                 id="transaction-range-from"
@@ -90,7 +93,10 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
                 onChange={(value) => setRangeBound("from", value)}
               />
             </label>
-            <label className="flex min-w-0 flex-col gap-1 text-base font-semibold">
+            <label
+              htmlFor="transaction-range-to"
+              className="flex min-w-0 flex-col gap-1 text-base font-semibold"
+            >
               Tanggal akhir
               <DateField
                 id="transaction-range-to"

@@ -8,7 +8,7 @@ import { PeriodStepper } from "@/components/transactions/period-stepper";
 import { TotalsStrip } from "@/components/transactions/totals-strip";
 import { TransactionList } from "@/components/transactions/transaction-list";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/forms/date-field";
 import { todayInJakarta } from "@/lib/date";
 import { useCycleStartDay } from "@/hooks/use-profile";
 import { MIN_TRANSACTION_DATE, type ListTransactionType } from "@/lib/schemas/transaction";
@@ -78,28 +78,34 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
             </p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="flex min-w-0 flex-col gap-1 text-base font-semibold">
+            <label
+              htmlFor="transaction-range-from"
+              className="flex min-w-0 flex-col gap-1 text-base font-semibold"
+            >
               Tanggal mulai
-              <Input
-                type="date"
+              <DateField
+                id="transaction-range-from"
                 min={MIN_TRANSACTION_DATE}
                 max={todayInJakarta()}
                 value={displayedFrom}
-                aria-invalid={Boolean(rangeError)}
-                aria-describedby={rangeError ? "date-range-error" : undefined}
-                onChange={(event) => setRangeBound("from", event.target.value)}
+                invalid={Boolean(rangeError)}
+                describedBy={rangeError ? "date-range-error" : undefined}
+                onChange={(value) => setRangeBound("from", value)}
               />
             </label>
-            <label className="flex min-w-0 flex-col gap-1 text-base font-semibold">
+            <label
+              htmlFor="transaction-range-to"
+              className="flex min-w-0 flex-col gap-1 text-base font-semibold"
+            >
               Tanggal akhir
-              <Input
-                type="date"
+              <DateField
+                id="transaction-range-to"
                 min={MIN_TRANSACTION_DATE}
                 max={todayInJakarta()}
                 value={displayedTo}
-                aria-invalid={Boolean(rangeError)}
-                aria-describedby={rangeError ? "date-range-error" : undefined}
-                onChange={(event) => setRangeBound("to", event.target.value)}
+                invalid={Boolean(rangeError)}
+                describedBy={rangeError ? "date-range-error" : undefined}
+                onChange={(value) => setRangeBound("to", value)}
               />
             </label>
           </div>
@@ -116,15 +122,18 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
             cycleStartDay={cycleStartDay}
             onChange={(period) => setFilters({ ...filters, period })}
           />
-          <Button variant="ghost" onClick={() => setDateMode("range")}>
-            Rentang tanggal
-          </Button>
         </>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2">
         <FilterPanel filters={filters} onChange={setFilters} lockedType={lockedType} />
         <ExportLink filters={filters} />
+
+        {filters.dateMode !== "range" && (
+          <Button variant="outline" onClick={() => setDateMode("range")}>
+            Rentang tanggal
+          </Button>
+        )}
       </div>
 
       <TotalsStrip filters={filters} />

@@ -6,6 +6,7 @@ import { Loader2Icon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { EditTransactionForm } from "@/components/forms/transaction-form";
 import { EditTransferForm } from "@/components/forms/transfer-form";
+import { TransactionSplitForm } from "@/components/forms/transaction-split-form";
 import { AdjustmentCard } from "@/components/transactions/adjustment-card";
 import { LoadError } from "@/components/settings/load-error";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -82,6 +83,7 @@ export function TransactionEditor({ id }: { id: string }) {
   return (
     <>
       {editor}
+      {data.type === "expense" && <TransactionSplitForm transaction={data} />}
       <DeleteButton id={data.id} />
     </>
   );

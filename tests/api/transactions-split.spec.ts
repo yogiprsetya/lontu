@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
 import { accounts, categories, transactions } from "@/db/schema";
@@ -155,6 +155,39 @@ describe("POST /api/transactions/[id]/split", () => {
     const newRow = created.find((body) => body.id !== source.id);
     expect(await currentAmount(source.id)).toBe(5_000);
     expect((await currentAmount(source.id))! + (await currentAmount(newRow.id))!).toBe(25_000);
+  });
+
+  it("rolls back the source update when inserting the split transaction fails", async () => {
+    signInAs(userA);
+    const source = await seed();
+    const rowCountBefore = await db.$count(transactions, eq(transactions.userId, userA));
+    await db.execute(sql`
+      create function lontu.reject_test_split_insert() returns trigger
+      language plpgsql as $$
+      begin
+        raise exception 'forced split insert failure';
+      end;
+      $$
+    `);
+    await db.execute(sql`
+      create trigger reject_test_split_insert
+      before insert on lontu.transactions
+      for each row execute function lontu.reject_test_split_insert()
+    `);
+
+    try {
+      const response = await split(source.id, {
+        amount: 8_000,
+        categoryId: otherCategoryId,
+      });
+
+      expect(response.status).toBe(500);
+      expect(await currentAmount(source.id)).toBe(25_000);
+      expect(await db.$count(transactions, eq(transactions.userId, userA))).toBe(rowCountBefore);
+    } finally {
+      await db.execute(sql`drop trigger reject_test_split_insert on lontu.transactions`);
+      await db.execute(sql`drop function lontu.reject_test_split_insert()`);
+    }
   });
 
   it("rejects non-expense transactions", async () => {

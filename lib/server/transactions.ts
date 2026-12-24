@@ -14,7 +14,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { db } from "@/db";
-import { accounts, transactions } from "@/db/schema";
+import { accounts, categories, transactions } from "@/db/schema";
 import { CATEGORY_KIND_FOR, type CategoryKind } from "@/lib/schemas/category";
 import {
   type ListTransactionType,
@@ -27,6 +27,7 @@ import {
   TransactionCreateInput,
   TransferCreateInput,
   transactionUpdateSchema,
+  transactionSplitSchema,
 } from "@/lib/schemas/transaction";
 import { isSystemTransactionType, type TransactionType } from "@/lib/transaction-types";
 import { decodeCursor, encodeCursor, type CursorKey } from "@/lib/server/transaction-cursor";
@@ -298,6 +299,83 @@ export type UpdateResult =
   | { changed: true }
   | { validation: z.ZodError }
   | { invalid: InvalidReference };
+
+export type SplitResult =
+  | { transaction: Transaction }
+  | { notFound: true }
+  | { notEditable: true }
+  | { changed: true }
+  | { validation: z.ZodError }
+  | { invalid: InvalidReference };
+
+export async function splitTransaction(
+  userId: string,
+  id: string,
+  body: unknown,
+): Promise<SplitResult> {
+  if (!isUuid(id)) return { notFound: true };
+  const parsed = transactionSplitSchema.safeParse(body);
+  if (!parsed.success) return { validation: parsed.error };
+  const input = parsed.data;
+  const invalid = await checkCategory(userId, input.categoryId, "spending", "categoryId");
+  if (invalid) return { invalid };
+
+  return db.transaction(async (tx) => {
+    const [source] = await tx
+      .select()
+      .from(transactions)
+      .where(ownedLiveRow(userId, id))
+      .for("update");
+    if (!source) return { notFound: true } as const;
+    if (source.type !== "expense") return { notEditable: true } as const;
+    if (input.amount >= source.amount) {
+      return {
+        validation: new z.ZodError([
+          {
+            code: "custom",
+            path: ["amount"],
+            message: "Nominal harus lebih kecil dari transaksi asal",
+          },
+        ]),
+      } as const;
+    }
+    const [category] = await tx
+      .select({ id: categories.id })
+      .from(categories)
+      .where(
+        and(
+          eq(categories.id, input.categoryId),
+          eq(categories.userId, userId),
+          eq(categories.kind, "spending"),
+          isNull(categories.archivedAt),
+        ),
+      );
+    if (!category)
+      return {
+        invalid: { field: "categoryId", message: "Kategori tidak ditemukan atau tidak aktif" },
+      } as const;
+
+    const [updated] = await tx
+      .update(transactions)
+      .set({ amount: source.amount - input.amount, updatedAt: sql`now()` })
+      .where(ownedLiveRow(userId, id))
+      .returning();
+    if (!updated) throw new Error("Split source update failed");
+    const [created] = await tx
+      .insert(transactions)
+      .values({
+        userId,
+        type: "expense",
+        amount: input.amount,
+        date: source.date,
+        accountId: source.accountId,
+        categoryId: input.categoryId,
+        description: source.description,
+      })
+      .returning();
+    return { transaction: toTransaction(created) } as const;
+  });
+}
 
 /** Only references the request changes are re-checked, so a row whose account was archived later can still be edited. */
 async function checkChangedReferences(userId: string, row: Row, input: TransactionUpdateInput) {

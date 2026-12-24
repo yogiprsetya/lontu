@@ -98,6 +98,13 @@ export const transactionCreateSchema = z.discriminatedUnion(
   },
 );
 
+export const transactionSplitSchema = z.strictObject({
+  amount,
+  categoryId,
+});
+
+export type TransactionSplitInput = z.infer<typeof transactionSplitSchema>;
+
 const notEmpty = (v: object) => Object.keys(v).length > 0;
 const notEmptyIssue = { error: "Tidak ada yang diubah" };
 

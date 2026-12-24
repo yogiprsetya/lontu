@@ -14,6 +14,7 @@ import type {
   Transaction,
   TransactionCreateInput,
   TransactionPage,
+  TransactionSplitInput,
   TransactionTotals,
   TransactionUpdateInput,
 } from "@/lib/schemas/transaction";
@@ -107,6 +108,12 @@ export async function updateTransaction(id: string, input: Partial<TransactionUp
   const updated = await sendJSON<Transaction>(`/api/transactions/${id}`, "PATCH", input);
   await invalidate("transactions");
   return updated;
+}
+
+export async function splitTransaction(id: string, input: TransactionSplitInput) {
+  const created = await sendJSON<Transaction>(`/api/transactions/${id}/split`, "POST", input);
+  await invalidate("transactions");
+  return created;
 }
 
 /**

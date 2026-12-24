@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CalendarRangeIcon } from "lucide-react";
 import { ExportLink } from "@/components/transactions/export-link";
 import { FilterPanel } from "@/components/transactions/filter-panel";
 import { PeriodStepper } from "@/components/transactions/period-stepper";
 import { TotalsStrip } from "@/components/transactions/totals-strip";
 import { TransactionList } from "@/components/transactions/transaction-list";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { DateField } from "@/components/forms/date-field";
 import { todayInJakarta } from "@/lib/date";
 import { useCycleStartDay } from "@/hooks/use-profile";
@@ -77,11 +79,9 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
               Rentang tanggal
             </p>
           </div>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label
-              htmlFor="transaction-range-from"
-              className="flex min-w-0 flex-col gap-1 text-base font-semibold"
-            >
+            <Label htmlFor="transaction-range-from" className="min-w-0 flex-col items-start gap-1">
               Tanggal mulai
               <DateField
                 id="transaction-range-from"
@@ -92,11 +92,8 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
                 describedBy={rangeError ? "date-range-error" : undefined}
                 onChange={(value) => setRangeBound("from", value)}
               />
-            </label>
-            <label
-              htmlFor="transaction-range-to"
-              className="flex min-w-0 flex-col gap-1 text-base font-semibold"
-            >
+            </Label>
+            <Label htmlFor="transaction-range-to" className="min-w-0 flex-col items-start gap-1">
               Tanggal akhir
               <DateField
                 id="transaction-range-to"
@@ -107,7 +104,7 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
                 describedBy={rangeError ? "date-range-error" : undefined}
                 onChange={(value) => setRangeBound("to", value)}
               />
-            </label>
+            </Label>
           </div>
           {rangeError && (
             <p id="date-range-error" className="text-sm font-semibold text-expense" role="alert">
@@ -130,8 +127,14 @@ export function TransactionsView({ lockedType }: { lockedType?: ListTransactionT
         <ExportLink filters={filters} />
 
         {filters.dateMode !== "range" && (
-          <Button variant="outline" onClick={() => setDateMode("range")}>
-            Rentang tanggal
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Rentang tanggal"
+            title="Rentang tanggal"
+            onClick={() => setDateMode("range")}
+          >
+            <CalendarRangeIcon aria-hidden="true" />
           </Button>
         )}
       </div>

@@ -32,7 +32,7 @@ describe("netWorthProjectionText", () => {
 
   it("gives the monthly need and how late the current rate lands", () => {
     expect(text({})).toEqual([
-      "Butuh Rp4,1 jt/bulan sampai Des 2028",
+      "Butuh Rp4,12 jt/bulan sampai Des 2028",
       "Dengan laju sekarang: Jan 2029 (terlambat 1 bulan)",
     ]);
   });
@@ -61,14 +61,14 @@ describe("netWorthProjectionText", () => {
     [-500_000, "Belum ada setoran 3 bulan terakhir"],
   ])("explains a rate of %s under the monthly need", (rate, second) => {
     expect(text({ monthlyContribution: rate, etaMonth: null, onTrack: null })).toEqual([
-      "Butuh Rp4,1 jt/bulan sampai Des 2028",
+      "Butuh Rp4,12 jt/bulan sampai Des 2028",
       second,
     ]);
   });
 
   it("gives the rate and ETA without a target month", () => {
     expect(text({ monthsLeft: null, neededPerMonth: null, onTrack: null }, null)).toEqual([
-      "Dengan laju Rp4 jt/bulan, tercapai sekitar Jan 2029",
+      "Dengan laju Rp4,00 jt/bulan, tercapai sekitar Jan 2029",
     ]);
   });
 

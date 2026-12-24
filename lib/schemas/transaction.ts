@@ -98,6 +98,20 @@ export const transactionCreateSchema = z.discriminatedUnion(
   },
 );
 
+export const transactionSplitSchema = z.strictObject({
+  amount,
+  categoryId,
+});
+
+export type TransactionSplitInput = z.infer<typeof transactionSplitSchema>;
+
+export function transactionSplitFormSchema(sourceAmount: number) {
+  return transactionSplitSchema.refine((input) => input.amount < sourceAmount, {
+    path: ["amount"],
+    error: "Nominal harus lebih kecil dari transaksi asal",
+  });
+}
+
 const notEmpty = (v: object) => Object.keys(v).length > 0;
 const notEmptyIssue = { error: "Tidak ada yang diubah" };
 

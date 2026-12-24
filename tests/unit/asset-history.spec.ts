@@ -84,7 +84,7 @@ describe("summarySentence", () => {
         { since: "2026-09", change: 12_400_000, contributed: 12_000_000, market: 400_000 },
         shown,
       ),
-    ).toBe("Naik Rp12,4 jt sejak Sep 2026: setoran +Rp12 jt, pasar +Rp400 rb.");
+    ).toBe("Naik Rp12,40 jt sejak Sep 2026: setoran +Rp12,00 jt, pasar +Rp400 rb.");
   });
 
   it("reads a fall, a negative market written with a minus sign", () => {
@@ -93,7 +93,7 @@ describe("summarySentence", () => {
         { since: "2026-09", change: -1_300_000, contributed: -1_000_000, market: -300_000 },
         shown,
       ),
-    ).toBe("Turun Rp1,3 jt sejak Sep 2026: setoran −Rp1 jt, pasar −Rp300 rb.");
+    ).toBe("Turun Rp1,30 jt sejak Sep 2026: setoran −Rp1,00 jt, pasar −Rp300 rb.");
   });
 
   it("reads no change as Tetap, a zero part without a sign", () => {

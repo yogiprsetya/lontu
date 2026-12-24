@@ -45,7 +45,7 @@ export function assetHistorySummary({ opening, months }: AssetHistory): AssetHis
 /** The screen's amount formatter (`useAmountFormat`), so hidden amounts stay hidden. */
 type Money = (amount: number, format: (amount: number) => string) => string;
 
-/** "Rp12,4 jt", "−Rp300 rb". */
+/** "Rp12,40 jt", "−Rp300 rb". */
 export function formatShortIDR(amount: number) {
   return `${amount < 0 ? "−" : ""}Rp${abbreviateIDR(Math.abs(amount))}`;
 }
@@ -55,13 +55,13 @@ export function formatSignedShortIDR(amount: number) {
   return `${amount > 0 ? "+" : ""}${formatShortIDR(amount)}`;
 }
 
-/** "Naik Rp12,4 jt", "Turun Rp300 rb" or "Tetap". */
+/** "Naik Rp12,40 jt", "Turun Rp300 rb" or "Tetap". */
 function trend(change: number, money: Money) {
   if (change === 0) return "Tetap";
   return `${change > 0 ? "Naik" : "Turun"} ${money(Math.abs(change), formatShortIDR)}`;
 }
 
-/** "Naik Rp12,4 jt sejak Agu 2026: setoran +Rp12 jt, pasar +Rp400 rb." No percent (SPEC-asset-history #4). */
+/** "Naik Rp12,40 jt sejak Agu 2026: setoran +Rp12 jt, pasar +Rp400 rb." No percent (SPEC-asset-history #4). */
 export function summarySentence(
   { since, change, contributed, market }: AssetHistorySummary,
   money: Money,

@@ -222,8 +222,8 @@ Target terarsip ikut `GET` dengan `includeArchived`, dihitung dengan aturan yang
   - Daftar "Nilai aset": setiap baris akun punya tombol **Perbarui** (≥ 44 px) yang membuka sheet untuk akun itu saja. (Diubah 2026-11-02: sebelumnya satu tombol Perbarui nilai di header membuka semua akun aset.) Akun yang `lastValuedAt`-nya hari ini tidak menampilkan tombol itu, dan baris keterangannya berbunyi "diperbarui hari ini" (keputusan #6). Penolakan server tetap ada untuk check-in dari tab lain. Tombol "Perbarui" di baris basi kartu target tidak berubah, karena akun basi tidak mungkin sudah dinilai hari ini.
   - **`net-worth-card.tsx`** per target aktif: nama, `current` dari `targetAmount` dengan progress bar dan persen sebagai teks, baris "Disetor Rp… · Pasar +Rp…" (pasar negatif ditulis "−Rp…", bukan hanya warna), lalu satu kalimat proyeksi:
     - `reached` → "Tercapai".
-    - dengan `targetMonth`: "Butuh Rp4,1 jt/bulan sampai Des 2028", ditambah "Dengan laju sekarang: Jan 2029 (terlambat 1 bulan)" atau "…: tepat waktu". `overdue` → "Bulan target sudah lewat · kurang Rp…".
-    - tanpa `targetMonth`: "Dengan laju Rp4 jt/bulan, tercapai sekitar Jan 2029".
+    - dengan `targetMonth`: "Butuh Rp4,12 jt/bulan sampai Des 2028", ditambah "Dengan laju sekarang: Jan 2029 (terlambat 1 bulan)" atau "…: tepat waktu". `overdue` → "Bulan target sudah lewat · kurang Rp…".
+    - tanpa `targetMonth`: "Dengan laju Rp4,00 jt/bulan, tercapai sekitar Jan 2029".
     - laju `null` → "Perkiraan muncul setelah satu bulan penuh". Laju ≤ 0 → "Belum ada setoran 3 bulan terakhir".
   - `staleAccountIds` tidak kosong → baris "Nilai Emas belum diperbarui 47 hari" dengan tombol "Perbarui" yang membuka sheet akun itu.
   - Tombol ikon "Ubah" di kartu (bukan tap seluruh kartu, karena kartu memuat tombol "Perbarui" untuk nilai basi; diubah saat T133) → `components/forms/net-worth-form.tsx` di `ResponsiveModal`: nama, `MoneyInput` nominal, bulan target opsional (`<input type="month">`, font 16 px, dengan tombol hapus), daftar centang akun (akun aktif bukan kartu kredit; akun milik target lain tampil nonaktif dengan teks "Dipakai {target}"), saldo setiap akun di sebelah namanya.
